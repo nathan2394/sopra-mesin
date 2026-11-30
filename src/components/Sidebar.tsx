@@ -91,7 +91,7 @@ export function Sidebar({ collapsed, mobileOpen, onCloseMobile }: Props) {
                 title={label}
                 onClick={onCloseMobile}
                 className={({ isActive }) =>
-                  `mb-0.5 flex h-6.75 items-center gap-2.5 rounded-md text-2xs font-medium no-underline transition-colors ${
+                  `mb-0.5 flex min-h-10 items-center gap-2.5 rounded-md text-sm font-medium no-underline transition-colors ${
                     collapsed ? "ml-2 px-1.5 lg:ml-0 lg:justify-center lg:px-2" : "ml-2 px-1.5"
                   } ${!openGroups[group.label] ? (collapsed ? "hidden lg:flex" : "hidden") : ""} ${isActive ? "bg-brand-50 text-brand-600" : "text-slate-500 hover:bg-slate-50 hover:text-slate-800"}`
                 }

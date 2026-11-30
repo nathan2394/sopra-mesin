@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { CalendarDays, ChevronLeft, ChevronRight, LoaderCircle, LockKeyhole, Search, TriangleAlert, Wrench } from "lucide-react";
 import { JobStatus, MaintenanceType, maintenanceTypeLabel } from "../types";
 import type { Machine, MaintenanceWindow, ScheduleJob } from "../types";
-import { addWibDays, formatDate, formatMonthDay, formatScheduleDateTime, wibInputDate, wibStartOfDay } from "../utils/dateFormat";
+import { addWibDays, formatDate, formatMonthDay, formatScheduleDateTime, wibInputDate } from "../utils/dateFormat";
 import { Select } from "../ui/Select";
 import { ScheduleBlock } from "./ScheduleBlock";
 import * as ui from "../ui/classNames";
@@ -231,7 +231,7 @@ function ScheduleBar({ job, weekStart, onSelect, onMove, wrapperClassName }: { j
   useEffect(() => () => cleanupDrag.current?.(), []);
   const start = new Date(job.startAt);
   const end = new Date(job.endAt);
-  const movable = !!onMove && job.status === JobStatus.Open && !job.isLocked && start.getTime() > Date.now();
+  const movable = !!onMove;
   const tone = ui.scheduleToneClass(job.status, false);
 
   return (
@@ -263,7 +263,6 @@ function ScheduleBar({ job, weekStart, onSelect, onMove, wrapperClassName }: { j
         const startY = event.clientY;
         const rect = element.getBoundingClientRect();
         const timelineWidth = element.parentElement?.clientWidth || 1;
-        const startDay = wibStartOfDay(start).getTime();
         let ghost: HTMLButtonElement | null = null;
         let dropTarget: HTMLElement | null = null;
         let pointerX = startX;
@@ -310,10 +309,9 @@ function ScheduleBar({ job, weekStart, onSelect, onMove, wrapperClassName }: { j
             return;
           }
           if (!targetMachineId) return;
-          const currentDay = Math.floor((startDay - weekStart.getTime()) / 86400000);
-          const targetDay = Math.max(0, Math.min(6, currentDay + Math.round((upEvent.clientX - startX) / (timelineWidth / 7))));
-          if (targetDay !== currentDay || targetMachineId !== job.machineId) {
-            onMove?.(job.id, targetMachineId, addWibDays(start, targetDay - currentDay));
+          const dayShift = Math.round((upEvent.clientX - startX) / (timelineWidth / 7));
+          if (dayShift !== 0 || targetMachineId !== job.machineId) {
+            onMove?.(job.id, targetMachineId, addWibDays(start, dayShift));
           }
         };
         const pointerCancel = () => {

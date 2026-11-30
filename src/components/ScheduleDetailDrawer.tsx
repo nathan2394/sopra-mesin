@@ -110,15 +110,16 @@ export function ScheduleDetailDrawer({ job, maintenance, setupMaintenance, linke
     setupPercentage !== (maintenance.setupPercentage?.replace(/%$/, "") ?? "") || setupReason !== (maintenance.reason ?? ""));
   const invalidSetup = !Number.isFinite(Number(setupDuration)) || Number(setupDuration) <= 0 ||
     (setupPercentage !== "" && !/^\d+(\.\d+)?$/.test(setupPercentage));
-  const canEditSetup = maintenance?.type === MaintenanceType.Setup &&
-    Date.parse(maintenance.startAt) > Date.now();
+  const canEditSetup = maintenance?.type === MaintenanceType.Setup;
   const isComplete = job?.status === JobStatus.ProductionComplete;
   const hasActiveCorrective = !!linkedCorrectiveMaintenance || job?.status === JobStatus.ProductionPending;
-  const canEdit = job?.status === JobStatus.Open && allowEditSchedule;
-  const canEditSchedule = canEdit && !locked && !!job;
+  const canEdit = !!job && allowEditSchedule;
+  const canEditSchedule = canEdit;
   const showScheduleInputs = canEditSchedule && editingSchedule;
   const isMaintenance = !!maintenance;
-  const invalidSchedule = showScheduleInputs && (!startDate || !startTime || !endDate || !endTime || new Date(mergeDateTime(endDate, endTime)).getTime() <= new Date(mergeDateTime(startDate, startTime)).getTime());
+  const editedStartAt = job && startDate === inputDate(job.startAt) && startTime === inputTime(job.startAt) ? job.startAt : mergeDateTime(startDate, startTime);
+  const editedEndAt = job && endDate === inputDate(job.endAt) && endTime === inputTime(job.endAt) ? job.endAt : mergeDateTime(endDate, endTime);
+  const invalidSchedule = showScheduleInputs && (!Number.isFinite(Date.parse(editedStartAt)) || !Number.isFinite(Date.parse(editedEndAt)) || Date.parse(editedEndAt) <= Date.parse(editedStartAt));
   const status = isMaintenance ? maintenance?.type ?? "Maintenance" : job?.status ?? JobStatus.Open;
   const statusClass = ui.scheduleToneClass(job?.status, isMaintenance);
 
@@ -150,7 +151,7 @@ export function ScheduleDetailDrawer({ job, maintenance, setupMaintenance, linke
     try {
       const saved = await onSave(section === "corrective"
         ? { isLocked: job.isLocked, correctiveMaintenance: { reason: reason.trim(), estimatedHours: Number(estimatedHours) } }
-        : { isLocked: locked, startAt: showScheduleInputs && scheduleEdited ? mergeDateTime(startDate, startTime) : undefined, endAt: showScheduleInputs && scheduleEdited ? mergeDateTime(endDate, endTime) : undefined });
+        : { isLocked: locked, startAt: showScheduleInputs && scheduleEdited ? editedStartAt : undefined, endAt: showScheduleInputs && scheduleEdited ? editedEndAt : undefined });
       if (saved !== false) onClose();
     } finally { setSavingOrder(false); }
   };
@@ -170,7 +171,7 @@ export function ScheduleDetailDrawer({ job, maintenance, setupMaintenance, linke
       subtitle={machine ? `${machine.name} · ${machine.machineType}` : undefined}
       onClose={onClose}
       ariaLabel="Schedule detail"
-      headerExtra={!isMaintenance && <span className={`mt-3 inline-flex rounded-full px-3 py-1 text-xs font-semibold text-white ${statusClass}`}>{status}</span>}
+      headerExtra={!isMaintenance && <span className={`mt-3 inline-flex rounded-full px-3 py-1 text-sm font-semibold text-white ${statusClass}`}>{status}</span>}
     >
           {!isMaintenance && (
             <>
@@ -199,7 +200,7 @@ export function ScheduleDetailDrawer({ job, maintenance, setupMaintenance, linke
             <div className="grid grid-cols-2 gap-x-8 gap-y-5 rounded-lg bg-slate-50 p-4">
               {maintenance?.type === MaintenanceType.Setup && onSaveSetup && <div className="col-span-2 flex items-center justify-between">
                 <span className="text-sm font-semibold text-slate-900">Edit setup</span>
-                <button type="button" role="switch" aria-label="Edit setup" aria-checked={editingSetup} disabled={savingSetup || !canEditSetup} title={!canEditSetup ? "Setup yang sudah mulai atau selesai tidak dapat diedit" : undefined} onClick={() => {
+                <button type="button" role="switch" aria-label="Edit setup" aria-checked={editingSetup} disabled={savingSetup || !canEditSetup} onClick={() => {
                   setEditingSetup(!editingSetup);
                   setSetupDuration(String((Date.parse(maintenance.endAt) - Date.parse(maintenance.startAt)) / 60000));
                   setSetupPercentage(maintenance.setupPercentage?.replace(/%$/, "") ?? "");
@@ -226,14 +227,15 @@ export function ScheduleDetailDrawer({ job, maintenance, setupMaintenance, linke
             </div>
           )}
 
-          {!isMaintenance && canEdit && <div className="flex items-center justify-between px-4">
-            <span className="text-sm font-semibold text-slate-900">Edit schedule</span>
-            <button type="button" role="switch" aria-label="Edit schedule" aria-checked={editingSchedule} disabled={!canEditSchedule || savingOrder} onClick={() => {
+          {!isMaintenance && canEdit && <div className="space-y-3 px-4">
+            <p className="text-sm leading-6 text-slate-600">You can edit locked or completed schedules here. Later schedules move when their times overlap.</p>
+            <button type="button" aria-expanded={editingSchedule} disabled={!canEditSchedule || savingOrder} onClick={() => {
               setEditingSchedule(!editingSchedule);
               setStartDate(inputDate(job!.startAt)); setStartTime(inputTime(job!.startAt));
               setEndDate(inputDate(job!.endAt)); setEndTime(inputTime(job!.endAt));
               setScheduleEdited(false);
-            }} className={`flex h-6 w-12 items-center rounded-full p-0.5 transition-colors ${editingSchedule ? "justify-end bg-brand-600" : "justify-start bg-slate-300"} disabled:opacity-70`}><span className="h-5 w-5 rounded-full bg-white" /></button>
+            }} className={ui.btnSecondary}>{editingSchedule ? "Cancel time changes" : "Edit schedule"}</button>
+            {editingSchedule && <p className="text-sm leading-6 text-slate-600">Changing the start time moves the entire setup group. Check the dates and times, then select Save.</p>}
           </div>}
           <div className={`grid gap-2 rounded-lg border-b border-slate-200 bg-white p-4 ${!isMaintenance && showScheduleInputs ? "grid-cols-1 sm:grid-cols-[1fr_40px_1fr] sm:items-end" : "grid-cols-[minmax(0,1fr)_24px_minmax(0,1fr)] items-end"}`}>
             <div>

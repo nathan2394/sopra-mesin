@@ -1,5 +1,5 @@
 export const input =
-  "h-8 w-full rounded-md border border-slate-200 bg-white px-2.5 text-xs text-slate-700 " +
+  "h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm text-slate-700 " +
   "placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 " +
   "focus:ring-brand-100 disabled:bg-slate-50 disabled:text-slate-400";
 
@@ -7,10 +7,10 @@ export const inputSm = input + " px-2";
 
 export const selectButton = "relative " + input + " cursor-pointer pr-8 text-left";
 
-export const label = "flex flex-col gap-1 text-2xs font-medium text-slate-500";
+export const label = "flex flex-col gap-1.5 text-sm font-medium text-slate-700";
 
 export const btnBase =
-  "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold " +
+  "inline-flex min-h-10 items-center gap-2 rounded-md px-3 py-2 text-sm font-semibold " +
   "transition duration-150 active:translate-y-px disabled:opacity-60 disabled:cursor-not-allowed";
 
 export const btnPrimary = btnBase + " bg-brand-600 text-white hover:bg-brand-700";
@@ -44,7 +44,7 @@ export const tableCard = "rounded-lg border border-slate-200 bg-white overflow-h
 
 export const table = "w-full border-collapse text-xs tabular-nums";
 export const th =
-  "sticky top-0 z-10 bg-slate-50 px-3 py-2 text-left text-2xs font-semibold uppercase tracking-[0.06em] text-slate-400 border-b border-slate-200";
+  "sticky top-0 z-10 bg-slate-50 px-3 py-2 text-left text-2xs font-semibold capitalize [&_button]:capitalize tracking-normal text-slate-400 border-b border-slate-200";
 export const td = "px-3 py-2.5 text-left border-b border-slate-200";
 
 export const muted = "text-slate-500 text-sm";

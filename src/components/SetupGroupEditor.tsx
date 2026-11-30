@@ -17,16 +17,17 @@ export function SetupGroupEditor({ setup, machines, onSave, disabled = false }: 
   const startAt = startDate === wibInputDate(setup.startAt) && startTime === wibInputTime(setup.startAt) ? setup.startAt : wibInputDateTime(startDate, startTime);
   const endMillis = Date.parse(startAt) + Date.parse(setup.endAt) - Date.parse(setup.startAt);
   const endAt = Number.isFinite(endMillis) ? toJakartaDateTime(endMillis) : "";
-  const invalid = !startDate || !startTime || !Number.isFinite(endMillis) || endMillis <= Date.parse(startAt) || Date.parse(startAt) <= Date.now();
+  const invalid = !startDate || !startTime || !Number.isFinite(endMillis) || endMillis <= Date.parse(startAt);
   return <details className={`${ui.card} mt-4`}>
     <summary className="cursor-pointer text-sm font-semibold text-black">Move group</summary>
     <div className="mt-4 space-y-3">
+      <p className="text-sm leading-6 text-slate-600">All production schedules and setup time in this group move together. Later schedules move when their times overlap.</p>
       <label className={ui.label}>Destination<Select value={machineId} onChange={setMachineId} options={machines.filter(x => x.isActive || x.id === setup.machineId).map(x => ({ value: x.id, label: x.lineCode }))} /></label>
       <div className="grid grid-cols-2 gap-3">
         <label className={ui.label}>Date<input type="date" className={ui.input} value={startDate} onChange={e => setStartDate(e.target.value)} /></label>
         <label className={ui.label}>Time (WIB)<input type="time" className={ui.input} value={startTime} onChange={e => setStartTime(e.target.value)} /></label>
       </div>
-      {invalid && <p role="alert" className="text-xs text-red-600">Pilih tanggal dan jam setelah waktu saat ini.</p>}
+      {invalid && <p role="alert" className="text-xs text-red-600">Isi tanggal dan jam yang valid.</p>}
       {disabled && <p role="status" className="text-xs text-slate-500">Simpan atau batalkan perubahan setup terlebih dahulu.</p>}
       <div className="flex justify-end"><button type="button" className={ui.btnPrimary} disabled={invalid || saving || disabled} onClick={async () => {
         setSaving(true);

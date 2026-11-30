@@ -72,11 +72,11 @@ export function Topbar({ collapsed, onToggleCollapsed, onOpenMobile }: Props) {
                 const status = active
                   ? { title: "Sedang diproses", copy: "Hasil akan muncul setelah AI selesai.", Icon: LoaderCircle, color: "text-brand-600" }
                   : job.status === "Ready" && !job.isLatest
-                    ? { title: "Digantikan optimasi baru", copy: "Hasil ini tidak dapat direview lagi.", Icon: Clock3, color: "text-slate-500" }
+                    ? { title: "Digantikan optimasi baru", copy: "Gunakan hasil penyusunan jadwal terbaru.", Icon: Clock3, color: "text-slate-500" }
                   : job.status === "Ready" && job.canApply
                     ? job.errorMessage && !job.errorMessage.startsWith("AI belum mengembalikan jadwal Buffer")
-                      ? { title: "Apply belum berhasil", copy: job.errorMessage, Icon: TriangleAlert, color: "text-amber-600" }
-                      : { title: "Siap direview", copy: job.errorMessage ?? `Bisa diterapkan sampai ${formatDateTime(job.applyUntil!)} WIB.`, Icon: ClipboardList, color: "text-brand-600" }
+                      ? { title: "Jadwal belum tersimpan", copy: job.errorMessage, Icon: TriangleAlert, color: "text-amber-600" }
+                      : { title: "Siap diperiksa", copy: job.errorMessage ?? `Bisa diterapkan sampai ${formatDateTime(job.applyUntil!)} WIB.`, Icon: ClipboardList, color: "text-brand-600" }
                     : job.status === "Ready"
                       ? { title: "Hari produksi sudah berganti", copy: "Hasil tetap tersimpan, tetapi tidak dapat diterapkan.", Icon: Clock3, color: "text-slate-500" }
                       : job.status === "Applied"
@@ -84,6 +84,8 @@ export function Topbar({ collapsed, onToggleCollapsed, onOpenMobile }: Props) {
                         : job.status === "Stale"
                           ? { title: "Jadwal berubah", copy: job.errorMessage ?? "Hasil ini tidak dapat diterapkan.", Icon: TriangleAlert, color: "text-amber-600" }
                           : { title: "Optimasi gagal", copy: job.errorMessage?.replace(/^Optimasi gagal\s*/i, "") || "Layanan AI belum dapat menyelesaikan optimasi.", Icon: XCircle, color: "text-red-600" };
+                  if (/(?:log API|callback|SqlException|DbUpdateException|System\.|stack trace|Invalid column)/i.test(status.copy))
+                    status.copy = "Jadwal belum berhasil disimpan. Muat ulang halaman dan periksa jadwal terbaru. Jika tetap gagal, hubungi administrator dan sebutkan waktu kejadiannya.";
                 const StatusIcon = status.Icon;
                 return <div key={job.id} className="flex gap-3 border-b border-slate-100 px-4 py-3 last:border-b-0">
                   <span className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-slate-50 ${status.color}`}>

@@ -157,14 +157,14 @@ export function SchedulePage() {
         }
         if (detail.job.status === "Applied") throw new Error("Hasil optimasi sudah diterapkan\n\nMuat ulang jadwal untuk melihat perubahan yang tersimpan.");
         if (detail.job.status === "Ready" && !detail.job.isLatest)
-          throw new Error("Hasil optimasi sudah digantikan\n\nAda optimasi lebih baru. Review hasil terbaru dari notifikasi.");
+          throw new Error("Hasil optimasi sudah digantikan\n\nAda optimasi lebih baru. Periksa hasil terbaru dari notifikasi.");
         if (detail.job.status === "Ready" && !detail.job.canApply)
           throw new Error("Hari produksi sudah berganti\n\nHasil optimasi tetap ada di notifikasi, tetapi tidak dapat diterapkan setelah pukul 08:00 WIB pada hari produksi berikutnya.");
-        if (!detail.response) throw new Error(detail.job.errorMessage ?? "Hasil optimasi belum siap\n\nTunggu notifikasi selesai, lalu buka review kembali.");
+        if (!detail.response) throw new Error(detail.job.errorMessage ?? "Hasil optimasi belum siap\n\nTunggu notifikasi selesai, lalu buka hasilnya kembali.");
         const [orders, context] = await Promise.all([loadOrders(), loadOptimizationContext()]);
         const candidate = parseOptimizationResponse(detail.response)[0];
         const inputOrders = (detail.request as { orders?: Array<{ itemId: string; deliveryDate: string | null }> })?.orders;
-        if (!Array.isArray(inputOrders)) throw new Error("Input optimasi tidak lengkap\n\nJalankan Optimize Schedule kembali.");
+        if (!Array.isArray(inputOrders)) throw new Error("Data penyusunan jadwal belum lengkap\n\nJalankan Optimize Schedule kembali.");
         const inputDeliveryDates = Object.fromEntries(inputOrders.map((row) => [row.itemId, row.deliveryDate]));
         const returnedItemIds = new Set(candidate.orderSchedules.map((row) => row.itemId));
         const hasBufferResult = candidate.orderSchedules.some((row) => row.itemId.startsWith("B-"));
@@ -201,7 +201,7 @@ export function SchedulePage() {
   useEffect(() => {
     if (!optimizationConfirmation || !optimization.latest || optimization.latest.id <= optimizationConfirmation.jobId) return;
     setOptimizationConfirmation(null);
-    notify("warning", "Hasil optimasi sudah digantikan\n\nAda optimasi lebih baru. Review hasil terbaru dari notifikasi.");
+    notify("warning", "Hasil optimasi sudah digantikan\n\nAda optimasi lebih baru. Periksa hasil terbaru dari notifikasi.");
   }, [optimization.latest?.id, optimizationConfirmation?.jobId]);
 
   const confirmOptimization = async () => {
@@ -228,11 +228,7 @@ export function SchedulePage() {
     const job = scheduleJobs.find((row) => row.id === jobId);
     if (!job || movingJob) return;
     const durationMs = new Date(job.endAt).getTime() - new Date(job.startAt).getTime();
-    let startAt = droppedStart;
-    if (startAt.getTime() <= Date.now()) {
-      const halfHour = 30 * 60_000;
-      startAt = new Date(Math.ceil((Date.now() + halfHour) / halfHour) * halfHour);
-    }
+    const startAt = droppedStart;
     setMovingJob(true);
     const previousStartsAt = await moveJob(jobId, machineId, startAt).finally(() => setMovingJob(false));
     if (!previousStartsAt) return;
@@ -250,9 +246,10 @@ export function SchedulePage() {
     });
   };
 
-  const editedStart = moveNotice ? new Date(wibInputDateTime(moveNotice.editDate, moveNotice.editTime)) : undefined;
+  const editedStart = moveNotice ? moveNotice.editDate === inputDate(moveNotice.startAt) && moveNotice.editTime === inputTime(moveNotice.startAt)
+    ? moveNotice.startAt : new Date(wibInputDateTime(moveNotice.editDate, moveNotice.editTime)) : undefined;
   const editedEnd = editedStart && moveNotice && !Number.isNaN(editedStart.getTime()) ? new Date(editedStart.getTime() + moveNotice.durationMs) : undefined;
-  const invalidEdit = !editedStart || !editedEnd || editedStart.getTime() <= Date.now();
+  const invalidEdit = !editedStart || !editedEnd || Number.isNaN(editedStart.getTime());
 
   return (
     <div className={ui.page}>
@@ -267,6 +264,7 @@ export function SchedulePage() {
         <div role="status" aria-live="polite" className="fixed inset-0 z-[70] flex items-center justify-center bg-white/75 backdrop-blur-[1px]">
           <div className="flex items-center gap-2.5 text-sm font-medium text-slate-700">
             <LoaderCircle size={20} className="animate-spin text-brand-600" />
+
             Applying schedule...
           </div>
         </div>
@@ -356,7 +354,7 @@ export function SchedulePage() {
             <div className="mt-3 grid grid-cols-2 gap-2 pl-11">
               <input aria-label="New start date" type="date" value={moveNotice.editDate} onChange={(event) => setMoveNotice({ ...moveNotice, editDate: event.target.value })} className="h-9 rounded-md border border-slate-200 px-2 text-xs" />
               <input aria-label="New start time" type="time" value={moveNotice.editTime} onChange={(event) => setMoveNotice({ ...moveNotice, editTime: event.target.value })} className="h-9 rounded-md border border-slate-200 px-2 text-xs" />
-              {invalidEdit && <p role="alert" className="col-span-2 text-xs text-red-600">Pilih waktu mulai produksi setelah waktu saat ini.</p>}
+              {invalidEdit && <p role="alert" className="col-span-2 text-xs text-red-600">Isi tanggal dan jam mulai produksi yang valid.</p>}
             </div>
           )}
           <div className="mt-2.5 flex gap-3 pl-11">
