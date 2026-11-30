@@ -130,15 +130,16 @@ async function send<T>(path: string, init: RequestInit): Promise<T> {
     if (localStorage.getItem(TOKEN_KEY) !== token)
       throw new Error("Sesi telah diperbarui\n\nSilakan muat ulang data yang sedang dibuka.");
     logout();
-    queueWarning("Sesi login berakhir\n\nSilakan login kembali.");
+    queueWarning("Sesi masuk berakhir\n\nSilakan masuk kembali.");
     window.location.reload();
-    throw new Error("Sesi login berakhir\n\nSilakan login kembali.");
+    throw new Error("Sesi masuk berakhir\n\nSilakan masuk kembali.");
   }
   if (response.status === 204) return undefined as T;
-  if (response.status === 401) throw new Error("Login diperlukan\n\nSilakan login untuk melanjutkan.");
+  if (response.status === 401) throw new Error("Perlu masuk kembali\n\nSilakan masuk untuk melanjutkan.");
   if (response.status === 403) throw new Error("Akses tidak diizinkan\n\nHubungi administrator untuk memeriksa hak akses akun.");
   if (response.status === 413) throw new Error("File terlalu besar\n\nKurangi ukuran file sebelum mengunggah kembali.");
   if (response.status === 429) throw new Error("Terlalu banyak permintaan\n\nTunggu sebentar sebelum mencoba lagi.");
+  if (response.status >= 500) throw new Error("Layanan sedang mengalami gangguan\n\nPerubahan mungkin belum tersimpan. Muat ulang halaman dan periksa data sebelum mencoba lagi. Jika tetap gagal, hubungi administrator dan sebutkan waktu kejadiannya.");
 
   const text = await response.text();
   let payload: ApiResponse<T> | undefined;
@@ -149,6 +150,8 @@ async function send<T>(path: string, init: RequestInit): Promise<T> {
     throw new Error("Respons server tidak dapat dibaca\n\nMuat ulang dan periksa data sebelum mencoba lagi.");
   }
   if (!response.ok || !payload?.success) {
+    if (payload?.message && /(?:System\.|SqlException|DbUpdateException|stack trace|\bat .*:line \d|log API|callback|FOREIGN KEY|Invalid column)/i.test(payload.message))
+      throw new Error("Data belum dapat diproses\n\nMuat ulang halaman dan periksa data sebelum mencoba lagi. Jika tetap gagal, hubungi administrator dan sebutkan waktu kejadiannya.");
     throw new Error(payload?.message || (response.status === 403
       ? "Akses tidak diizinkan\n\nHubungi administrator untuk memeriksa hak akses akun."
       : response.status === 400 ? "Data belum sesuai\n\nPeriksa isian wajib, angka, serta tanggal sebelum mencoba lagi."

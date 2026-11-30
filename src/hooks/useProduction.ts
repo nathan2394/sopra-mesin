@@ -637,7 +637,7 @@ export function useProduction(options: ProductionOptions = {}) {
     } catch (cause) {
       void api<void>(`/schedule-optimizations/${jobId}/apply-failure`, {
         method: "POST",
-        body: JSON.stringify({ phase: submitted ? "api" : "browser", message: (cause instanceof Error ? cause.message : "Apply gagal di browser.").slice(0, 2000) }),
+        body: JSON.stringify({ phase: submitted ? "api" : "browser", message: (cause instanceof Error ? cause.message : "Jadwal belum tersimpan. Muat ulang halaman dan periksa jadwal sebelum mencoba lagi.").slice(0, 2000) }),
       }).catch(() => undefined);
       report(cause);
       return false;
