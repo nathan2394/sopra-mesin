@@ -65,11 +65,68 @@ export interface HotRunner {
   warehouseCode: string;
   machineCodes: string[];
   stock: number;
+  damagedQty: number;
   inUse: number;
   available: number;
 }
 
-export type HotRunnerDraft = Pick<HotRunner, "machine" | "warehouseCode" | "cavity" | "stock">;
+export type HotRunnerDraft = Pick<HotRunner, "machine" | "warehouseCode" | "cavity" | "stock" | "damagedQty">;
+
+export interface Preform {
+  id: number;
+  name: string;
+  code: string;
+  location: string;
+  warehouseCode: string;
+  qty: number;
+  damagedQty: number;
+  inUse: number;
+  available: number;
+  setCount: number;
+}
+
+export type PreformDraft = Pick<Preform, "name" | "warehouseCode" | "qty" | "damagedQty">;
+
+export interface Neck {
+  id: number;
+  code: string;
+  diameter: string | null;
+  type: string | null;
+  location: string;
+  warehouseCode: string;
+  qty: number;
+  damagedQty: number;
+  inUse: number;
+  available: number;
+  setCount: number;
+}
+
+export type NeckDraft = Pick<Neck, "diameter" | "type" | "warehouseCode" | "qty" | "damagedQty">;
+
+export interface PreformSet {
+  id: number;
+  name: string;
+  preformId: number;
+  preformCode: string;
+  neckId: number;
+  neckCode: string;
+  neckType: string | null;
+  hotRunnerId: number;
+  machine: string;
+  cavity: number;
+  station: number;
+  neckNeeded: number;
+  neckStock: number;
+  neckUsable: number;
+  isNeckEnough: boolean;
+}
+
+export type PreformSetDraft = Pick<PreformSet, "preformId" | "neckId" | "hotRunnerId">;
+
+export interface MachineStation {
+  machine: string;
+  station: number;
+}
 
 export const MaintenanceType = {
   Preventive: "Preventive Maintenance",

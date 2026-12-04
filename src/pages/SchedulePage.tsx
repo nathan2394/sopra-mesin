@@ -16,6 +16,7 @@ import { parseOptimizationResponse } from "../utils/optimization";
 import type { OptimizedSchedule } from "../utils/optimization";
 import { StatsRow, StatCard } from "../ui/StatCard";
 import * as ui from "../ui/classNames";
+import { t, useLanguage } from "../i18n";
 
 interface MoveNotice {
   jobId: string;
@@ -33,6 +34,7 @@ interface MoveNotice {
 const inputDate = wibInputDate;
 const inputTime = wibInputTime;
 export function SchedulePage() {
+  const language = useLanguage();
   const canUpdateSchedule = useModulePermissions("schedule").update;
   const maintenanceAccess = useModulePermissions("maintenance");
   const optimization = useScheduleOptimization();
@@ -256,8 +258,8 @@ export function SchedulePage() {
       <PageHeader
         breadcrumb={[]}
         title="Production Schedule"
-        subtitle="Plan production orders and maintenance across the weekly machine timeline."
-        actions={canUpdateSchedule ? <button type="button" disabled={applyingOptimization || submittingOptimization || optimization.busy} onClick={() => void optimizeSchedule()} className={ui.btnSecondary}><WandSparkles size={14} />{optimization.busy ? "Optimization running" : submittingOptimization ? "Starting..." : "Optimize Schedule"}</button> : undefined}
+        subtitle="See when each machine will run an order or stop for maintenance."
+        actions={canUpdateSchedule ? <button type="button" disabled={applyingOptimization || submittingOptimization || optimization.busy} onClick={() => void optimizeSchedule()} className={ui.btnSecondary}><WandSparkles size={14} />{t(optimization.busy ? "Making new schedule..." : submittingOptimization ? "Starting..." : "Optimize Schedule")}</button> : undefined}
       />
 
       {optimizationStage && (
@@ -265,7 +267,7 @@ export function SchedulePage() {
           <div className="flex items-center gap-2.5 text-sm font-medium text-slate-700">
             <LoaderCircle size={20} className="animate-spin text-brand-600" />
 
-            Applying schedule...
+            {t("Applying schedule...")}
           </div>
         </div>
       )}
@@ -273,16 +275,16 @@ export function SchedulePage() {
       {optimizationConfirmation && (
         <div className="notification-backdrop fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/20 px-4" onMouseDown={(event) => event.target === event.currentTarget && setOptimizationConfirmation(null)}>
           <section role="dialog" aria-modal="true" aria-labelledby="optimization-confirm-title" aria-describedby="optimization-confirm-message" className="notification-panel relative w-full max-w-[400px] overflow-hidden rounded-lg border border-slate-200 bg-white px-7 pb-9 pt-9 text-center shadow-2xl sm:px-8">
-            <button type="button" aria-label="Close confirmation" className="absolute right-4 top-4 rounded-md p-1 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600" onClick={() => setOptimizationConfirmation(null)}><X size={16} /></button>
+            <button type="button" aria-label={t("Close confirmation")} className="absolute right-4 top-4 rounded-md p-1 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600" onClick={() => setOptimizationConfirmation(null)}><X size={16} /></button>
             <span className="notification-icon mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-brand-50 text-brand-600"><WandSparkles size={24} strokeWidth={2.2} /></span>
             <div className="notification-content">
               <div className="notification-copy">
-                <h2 id="optimization-confirm-title" className="text-xl font-bold tracking-tight text-slate-900">Apply optimized schedule?</h2>
-                <p id="optimization-confirm-message" className="mx-auto max-w-[300px] text-sm leading-6 text-slate-500">This AI result contains {optimizationConfirmation.candidate.orderSchedules.length} production schedules and {optimizationConfirmation.candidate.maintenanceSchedules.length} maintenance entries. Applying it will replace eligible schedules and remove {optimizationConfirmation.deleteCount} unlocked schedules not included in the result. Locked schedules may move but remain locked; running or completed schedules stay unchanged.</p>
+                <h2 id="optimization-confirm-title" className="text-xl font-bold tracking-tight text-slate-900">{t("Use this new schedule?")}</h2>
+                <p id="optimization-confirm-message" className="mx-auto max-w-[300px] text-sm leading-6 text-slate-500">{language === "id-ID" ? `Jadwal baru memuat ${optimizationConfirmation.candidate.orderSchedules.length} pekerjaan produksi dan ${optimizationConfirmation.candidate.maintenanceSchedules.length} pekerjaan perawatan. Jadwal rencana akan diganti dan ${optimizationConfirmation.deleteCount} pekerjaan yang tidak dikunci serta tidak lagi tercantum akan dihapus. Pekerjaan terkunci dapat bergeser tetapi tetap terkunci. Pekerjaan yang sedang berjalan atau sudah selesai tidak berubah.` : `The new plan has ${optimizationConfirmation.candidate.orderSchedules.length} production jobs and ${optimizationConfirmation.candidate.maintenanceSchedules.length} maintenance jobs. It will replace planned work and remove ${optimizationConfirmation.deleteCount} unlocked jobs that are no longer included. Locked jobs may move but stay locked. Work in progress or already finished stays the same.`}</p>
               </div>
               <div className="flex justify-center gap-2">
-                <button type="button" className={`${ui.btnSecondary} min-w-24 justify-center px-5 py-2.5 text-sm`} onClick={() => setOptimizationConfirmation(null)}>Cancel</button>
-                <button type="button" className={`${ui.btnPrimary} min-w-32 justify-center px-6 py-2.5 text-sm`} onClick={() => void confirmOptimization()}>Apply Schedule</button>
+                <button type="button" className={`${ui.btnSecondary} min-w-24 justify-center px-5 py-2.5 text-sm`} onClick={() => setOptimizationConfirmation(null)}>{t("Cancel")}</button>
+                <button type="button" className={`${ui.btnPrimary} min-w-32 justify-center px-6 py-2.5 text-sm`} onClick={() => void confirmOptimization()}>{t("Apply Schedule")}</button>
               </div>
             </div>
           </section>
@@ -344,24 +346,24 @@ export function SchedulePage() {
           <div className="flex items-start gap-3">
             <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-600"><Check size={16} strokeWidth={2.4} /></span>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-slate-900">Schedule updated</p>
+              <p className="text-sm font-semibold text-slate-900">{t("Schedule updated")}</p>
               <p className="mt-0.5 text-xs font-semibold text-slate-600">{machines.find((machine) => machine.id === moveNotice.machineId)?.lineCode}</p>
               <p className="mt-0.5 truncate text-xs tabular-nums text-slate-500">{formatDateTime(moveNotice.startAt)} → {inputTime(new Date(moveNotice.startAt.getTime() + moveNotice.durationMs))} WIB</p>
             </div>
-            <button type="button" aria-label="Close notification" onClick={() => setMoveNotice(null)} className="rounded-md p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"><X size={15} /></button>
+            <button type="button" aria-label={t("Close notification")} onClick={() => setMoveNotice(null)} className="rounded-md p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"><X size={15} /></button>
           </div>
           {moveNotice.editing && (
             <div className="mt-3 grid grid-cols-2 gap-2 pl-11">
-              <input aria-label="New start date" type="date" value={moveNotice.editDate} onChange={(event) => setMoveNotice({ ...moveNotice, editDate: event.target.value })} className="h-9 rounded-md border border-slate-200 px-2 text-xs" />
-              <input aria-label="New start time" type="time" value={moveNotice.editTime} onChange={(event) => setMoveNotice({ ...moveNotice, editTime: event.target.value })} className="h-9 rounded-md border border-slate-200 px-2 text-xs" />
-              {invalidEdit && <p role="alert" className="col-span-2 text-xs text-red-600">Isi tanggal dan jam mulai produksi yang valid.</p>}
+              <input aria-label={t("New start date")} type="date" value={moveNotice.editDate} onChange={(event) => setMoveNotice({ ...moveNotice, editDate: event.target.value })} className="h-9 rounded-md border border-slate-200 px-2 text-xs" />
+              <input aria-label={t("New start time")} type="time" value={moveNotice.editTime} onChange={(event) => setMoveNotice({ ...moveNotice, editTime: event.target.value })} className="h-9 rounded-md border border-slate-200 px-2 text-xs" />
+              {invalidEdit && <p role="alert" className="col-span-2 text-xs text-red-600">{t("Isi tanggal dan jam mulai produksi yang valid.")}</p>}
             </div>
           )}
           <div className="mt-2.5 flex gap-3 pl-11">
             <button type="button" disabled={movingJob} className="text-xs font-semibold text-slate-500 transition hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600" onClick={async () => {
               setMovingJob(true);
               if (await moveJob(moveNotice.jobId, moveNotice.previousMachineId, moveNotice.previousStart, moveNotice.previousStartsAt).finally(() => setMovingJob(false))) setMoveNotice(null);
-            }}>Undo</button>
+            }}>{t("Undo")}</button>
             {moveNotice.editing ? (
               <button type="button" disabled={invalidEdit || movingJob} className="text-xs font-semibold text-brand-600 transition hover:text-brand-700 disabled:text-slate-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600" onClick={async () => {
                 if (!editedStart) return;
@@ -370,9 +372,9 @@ export function SchedulePage() {
                 if (!previousStartsAt) return;
                 setMoveNotice({ ...moveNotice, startAt: editedStart, editing: false,
                   previousStartsAt: { ...previousStartsAt, ...moveNotice.previousStartsAt } });
-              }}>Save time</button>
+              }}>{t("Save time")}</button>
             ) : (
-              <button type="button" className="text-xs font-semibold text-brand-600 transition hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600" onClick={() => setMoveNotice({ ...moveNotice, editing: true })}>Edit time</button>
+              <button type="button" className="text-xs font-semibold text-brand-600 transition hover:text-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600" onClick={() => setMoveNotice({ ...moveNotice, editing: true })}>{t("Edit time")}</button>
             )}
           </div>
           {!moveNotice.editing && <span key={`${moveNotice.jobId}-${moveNotice.startAt.getTime()}`} aria-hidden="true" className="notification-progress absolute inset-x-0 bottom-0 h-1 bg-brand-500" />}

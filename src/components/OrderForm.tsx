@@ -6,6 +6,7 @@ import { OrderSourceType } from "../types";
 import type { Order, OrderDraft, OrderLineItem } from "../types";
 import { Select } from "../ui/Select";
 import * as ui from "../ui/classNames";
+import { t, useLanguage } from "../i18n";
 
 interface Props {
   initial?: Order | null;
@@ -31,6 +32,7 @@ const emptyDraft = (): OrderDraft => ({
 });
 
 export function OrderForm({ initial, onSave, onCancel }: Props) {
+  useLanguage();
   const [draft, setDraft] = useState<OrderDraft>(initial ?? emptyDraft());
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -73,38 +75,38 @@ export function OrderForm({ initial, onSave, onCancel }: Props) {
   }));
 
   return (
-    <Drawer title={initial ? `Edit order ${initial.orderNo}` : "New manual order"} subtitle="Manual orders are created as Unpaid." onClose={onCancel} widthClassName="max-w-[820px]">
+    <Drawer title={initial ? `${t("Edit order")} ${initial.orderNo}` : t("New manual order")} subtitle={t("Manual orders are created as Unpaid.")} onClose={onCancel} widthClassName="max-w-[820px]">
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className={ui.label}>Purchase order number
+        <label className={ui.label}>{t("Purchase order number")}
           <input className={ui.input} value={generatedPurchaseOrder} disabled />
         </label>
-        <label className={ui.label}>Order number
+        <label className={ui.label}>{t("Order number")}
           <input className={ui.input} value={generatedNumber} disabled />
         </label>
-        <label className={ui.label}>Source
-          <Select value={draft.sourceType} onChange={(value) => patch({ sourceType: value as OrderSourceType })} options={MANUAL_SOURCES} disabled={!!initial} />
+        <label className={ui.label}>{t("Source")}
+          <Select value={draft.sourceType} onChange={(value) => patch({ sourceType: value as OrderSourceType })} options={MANUAL_SOURCES.map((source) => ({ ...source, label: t(source.label) }))} disabled={!!initial} />
         </label>
-        <label className={ui.label}>Customer
-          <input className={ui.input} value={draft.customerName} onChange={(event) => patch({ customerName: event.target.value })} />
+        <label className={ui.label}>{t("Customer")}
+          <input className={ui.input} value={draft.customerName} onChange={(event) => patch({ customerName: event.target.value })} placeholder={t("Enter customer name")} />
         </label>
-        <label className={ui.label}>Order date
+        <label className={ui.label}>{t("Order date")}
           <input className={ui.input} type="date" value={draft.poDate.slice(0, 10)} onChange={(event) => patch({ poDate: event.target.value })} />
         </label>
-        <label className={ui.label}>Ship date
+        <label className={ui.label}>{t("Ship date")}
           <input className={ui.input} type="date" value={draft.shipDate.slice(0, 10)} onChange={(event) => patch({ shipDate: event.target.value })} />
         </label>
-        <label className={ui.label}>Delivery date
+        <label className={ui.label}>{t("Delivery date")}
           <input className={ui.input} type="date" value={draft.deliveryDate.slice(0, 10)} onChange={(event) => patch({ deliveryDate: event.target.value })} />
         </label>
       </div>
 
       <div className="flex items-center justify-between border-t border-slate-200 pt-4">
-        <h3 className="text-sm font-semibold text-slate-900">Items</h3>
-        <button type="button" className={ui.btnSecondary} onClick={() => patch({ items: [...draft.items, newLine()] })}><Plus size={14} /> Add item</button>
+        <h3 className="text-sm font-semibold text-slate-900">{t("Items")}</h3>
+        <button type="button" className={ui.btnSecondary} onClick={() => patch({ items: [...draft.items, newLine()] })}><Plus size={14} /> {t("Add item")}</button>
       </div>
       <div className="overflow-x-auto rounded-md border border-slate-200">
         <table className={ui.cx(ui.table, "min-w-[700px]")}>
-          <thead><tr><th className={ui.th}>Item code</th><th className={ui.th}>Product</th><th className={ui.th}>Qty</th><th className={ui.th}></th></tr></thead>
+          <thead><tr><th className={ui.th}>{t("Item code")}</th><th className={ui.th}>{t("Product")}</th><th className={ui.th}>{t("Qty")}</th><th className={ui.th}></th></tr></thead>
           <tbody>{draft.items.map((line) => <tr key={line.id}>
             <td className={ui.td}><input className={ui.cx(ui.inputSm, "cursor-not-allowed read-only:bg-slate-100 read-only:text-slate-500")} value={line.itemCode ?? ""} placeholder="Auto" readOnly /></td>
             <td className={ui.td}><Select
@@ -122,17 +124,17 @@ export function OrderForm({ initial, onSave, onCancel }: Props) {
               buttonClassName={ui.inputSm}
               disabled={productsLoading || !!productsError}
             /></td>
-            <td className={ui.td}><input className={ui.cx(ui.inputSm, "w-24 text-right")} type="number" min="0" value={line.qty} onChange={(event) => patchLine(line.id, { qty: Number(event.target.value) })} /></td>
+            <td className={ui.td}><input className={ui.cx(ui.inputSm, "w-24 text-right")} type="number" min="0" value={line.qty} onChange={(event) => patchLine(line.id, { qty: Number(event.target.value) })} placeholder={t("e.g. 1000")} /></td>
             <td className={ui.td}><button type="button" className={ui.btnLinkDanger} disabled={draft.items.length === 1} onClick={() => patch({ items: draft.items.filter((item) => item.id !== line.id) })}><Trash2 size={14} /></button></td>
           </tr>)}</tbody>
         </table>
       </div>
 
-      {productsError && <div className={ui.bannerError}>Daftar produk gagal dimuat. {productsError} <button type="button" className="underline" onClick={() => { setProductsLoading(true); setProductsRetry((value) => value + 1); }}>Coba lagi</button></div>}
+      {productsError && <div className={ui.bannerError}>{t("Daftar produk gagal dimuat.")} {productsError} <button type="button" className="underline" onClick={() => { setProductsLoading(true); setProductsRetry((value) => value + 1); }}>{t("Coba lagi")}</button></div>}
       {error && <div className={ui.bannerError}>{error}</div>}
       <div className="flex justify-end gap-2.5">
-        <button type="button" className={ui.btnSecondary} onClick={onCancel}>Cancel</button>
-        <button type="button" className={ui.btnPrimary} disabled={saving || !initial && (productsLoading || !!productsError)} onClick={() => void save()}>{saving ? "Saving..." : initial ? "Save changes" : "Create order"}</button>
+        <button type="button" className={ui.btnSecondary} onClick={onCancel}>{t("Cancel")}</button>
+        <button type="button" className={ui.btnPrimary} disabled={saving || !initial && (productsLoading || !!productsError)} onClick={() => void save()}>{t(saving ? "Saving..." : initial ? "Save changes" : "Create order")}</button>
       </div>
     </Drawer>
   );

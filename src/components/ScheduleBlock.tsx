@@ -1,6 +1,7 @@
 import type { CSSProperties, MouseEventHandler, PointerEventHandler } from "react";
 import { LockKeyhole, TriangleAlert } from "lucide-react";
 import { formatDateTime, formatMonthDay, toJakartaDateTime, wibInputTime, wibStartOfDay } from "../utils/dateFormat";
+import { t, useLanguage } from "../i18n";
 
 const DAY_MS = 86_400_000;
 const WEEK_MS = 7 * DAY_MS;
@@ -54,6 +55,7 @@ interface ScheduleBlockProps {
 }
 
 export function ScheduleBlock({ start, end, weekStart, title, subtitle, locked, issue, toneClassName, testId, className, wrapperClassName, borderClassName = "border-slate-200", onClick, onPointerDown }: ScheduleBlockProps) {
+  useLanguage();
   const { left, width } = scheduleBlockGeometry(start, end, weekStart);
   const label = subtitle ?? scheduleBlockLabel(start, end, weekStart);
   const style: CSSProperties = { left: `calc(${left}% + 3px)`, width: `calc(${width}% - 6px)` };
@@ -68,7 +70,7 @@ export function ScheduleBlock({ start, end, weekStart, title, subtitle, locked, 
         data-testid={testId}
         className={`absolute top-2 flex h-10 flex-col justify-center gap-0.5 touch-none select-none overflow-hidden rounded px-2 text-left text-3xs font-semibold leading-3 text-white cursor-pointer ${toneClassName}${className ? ` ${className}` : ""}`}
         style={style}
-        title={`${locked ? "Locked · " : ""}${formatDateTime(start)} WIB - ${formatDateTime(end)} WIB${issue ? ` · Issue: ${issue}` : ""}`}
+        title={`${locked ? `${t("Locked")} · ` : ""}${formatDateTime(start)} WIB - ${formatDateTime(end)} WIB${issue ? ` · ${t("Issue")}: ${issue}` : ""}`}
         onClick={onClick}
         onPointerDown={onPointerDown}
       >
@@ -77,7 +79,7 @@ export function ScheduleBlock({ start, end, weekStart, title, subtitle, locked, 
           <span className="truncate">{title}</span>
           {issue && <span className="sr-only">{issue}</span>}
         </span>
-        {label && <span className="flex min-w-0 items-center gap-1"><span className="truncate font-normal opacity-90">{label}</span>{issue && <span className="inline-flex shrink-0 items-center gap-0.5 font-medium text-amber-200"><TriangleAlert size={10} aria-hidden="true" />Issue</span>}</span>}
+        {label && <span className="flex min-w-0 items-center gap-1"><span className="truncate font-normal opacity-90">{label}</span>{issue && <span className="inline-flex shrink-0 items-center gap-0.5 font-medium text-amber-200"><TriangleAlert size={10} aria-hidden="true" />{t("Issue")}</span>}</span>}
       </button>
     </div>
   );

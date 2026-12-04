@@ -9,10 +9,12 @@ import type { AdminRole, AdminUser, PermissionModuleInfo } from "../auth/permiss
 import { DataTable } from "../ui/DataTable";
 import { StatsRow, StatCard } from "../ui/StatCard";
 import * as ui from "../ui/classNames";
+import { t, useLanguage } from "../i18n";
 
 type Tab = "users" | "roles";
 
 export function UsersPage() {
+  useLanguage();
   const [tab, setTab] = useState<Tab>("users");
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [roles, setRoles] = useState<AdminRole[]>([]);
@@ -97,10 +99,10 @@ export function UsersPage() {
       <PageHeader
         breadcrumb={[]}
         title="Users & Roles"
-        subtitle="Create accounts and decide, page by page, who can view, insert, update, and delete."
+        subtitle="Add users and choose what each person can see or change."
         actions={tab === "users"
-          ? <button type="button" className={ui.btnPrimary} disabled={loading || roles.length === 0} onClick={() => setUserForm({ user: null })}><Plus size={15} /> New user</button>
-          : <button type="button" className={ui.btnPrimary} disabled={loading || modules.length === 0} onClick={() => setRoleForm({ role: null })}><Plus size={15} /> New role</button>}
+          ? <button type="button" className={ui.btnPrimary} disabled={loading || roles.length === 0} onClick={() => setUserForm({ user: null })}><Plus size={15} /> {t("New user")}</button>
+          : <button type="button" className={ui.btnPrimary} disabled={loading || modules.length === 0} onClick={() => setRoleForm({ role: null })}><Plus size={15} /> {t("New role")}</button>}
       />
 
       <StatsRow>
@@ -111,22 +113,22 @@ export function UsersPage() {
       </StatsRow>
 
       <div className="mb-3.5 flex flex-wrap items-center gap-2.5">
-        <div className={ui.segmentedWrap} role="tablist" aria-label="Users and roles">
+        <div className={ui.segmentedWrap} role="tablist" aria-label={t("Users and roles")}>
           {(["users", "roles"] as const).map((item) => (
-            <button key={item} type="button" role="tab" aria-selected={tab === item} className={`${ui.segmentedBtn} ${tab === item ? ui.segmentedBtnActive : ""}`} onClick={() => setTab(item)}>
-              {item === "users" ? "Users" : "Roles"}
+            <button key={item} type="button" role="tab" aria-selected={tab === item} className={`${ui.segmentedBtn} ${tab === item ? ui.segmentedBtnActive : "hover:bg-slate-50"}`} onClick={() => setTab(item)}>
+              {t(item === "users" ? "Users" : "Roles")}
             </button>
           ))}
         </div>
         {tab === "users" && (
           <>
-            <input className={`${ui.searchInput}`} placeholder="Search username, email or role..." value={search} onChange={(event) => setSearch(event.target.value)} />
-            <span className={ui.filterSummary}>{filteredUsers.length} of {users.length} shown</span>
+            <input className={`${ui.searchInput}`} placeholder={t("Search username, email or role...")} value={search} onChange={(event) => setSearch(event.target.value)} />
+            <span className={ui.filterSummary}>{filteredUsers.length} {t("of")} {users.length} {t("shown")}</span>
           </>
         )}
       </div>
 
-      {loadError && <div role="alert" className={`${ui.bannerError} mb-3.5`}>{loadError} <button type="button" className={ui.btnSecondary} onClick={() => { setLoading(true); void load(); }}>Retry</button></div>}
+      {loadError && <div role="alert" className={`${ui.bannerError} mb-3.5`}>{loadError} <button type="button" className={ui.btnSecondary} onClick={() => { setLoading(true); void load(); }}>{t("Retry")}</button></div>}
 
       {tab === "users" ? (
         <DataTable
@@ -136,18 +138,18 @@ export function UsersPage() {
           emptyText="No users match your search."
           label="Users"
           columns={[
-            { key: "username", header: "Username", cell: (user) => <span className="font-semibold text-slate-900">{user.username}{user.username === self && <span className="ml-1.5 text-2xs font-medium text-slate-400">(you)</span>}</span> },
+            { key: "username", header: "Username", cell: (user) => <span className="font-semibold text-slate-900">{user.username}{user.username === self && <span className="ml-1.5 text-2xs font-medium text-slate-400">({t("you")})</span>}</span> },
             { key: "email", header: "Email", cell: (user) => user.email },
             { key: "role", header: "Role", cell: (user) => <span className={ui.badgeNeutral}>{user.role}</span> },
-            { key: "status", header: "Status", cell: (user) => <span className={user.isActive ? ui.statusFulfilled : ui.statusCancelled}>{user.isActive ? "Active" : "Inactive"}</span> },
+            { key: "status", header: "Status", cell: (user) => <span className={user.isActive ? ui.statusFulfilled : ui.statusCancelled}>{t(user.isActive ? "Active" : "Inactive")}</span> },
             {
               key: "actions",
               header: "",
               className: "text-right whitespace-nowrap",
               cell: (user) => user.isEditable ? <>
-                <button type="button" className={ui.btnLink} onClick={() => setUserForm({ user })}>Edit</button>
-                {user.username !== self && <button type="button" className={ui.btnLink} onClick={() => setResetUser(user)}><KeyRound size={12} className="mr-1 inline" />Reset password</button>}
-              </> : <span className="text-2xs text-slate-400">Service account</span>,
+                <button type="button" className={ui.btnLink} onClick={() => setUserForm({ user })}>{t("Edit")}</button>
+                {user.username !== self && <button type="button" className={ui.btnLink} onClick={() => setResetUser(user)}><KeyRound size={12} className="mr-1 inline" />{t("Reset password")}</button>}
+              </> : <span className="text-2xs text-slate-400">{t("Service account")}</span>,
             },
           ]}
         />
@@ -160,17 +162,17 @@ export function UsersPage() {
           label="Roles"
           columns={[
             { key: "name", header: "Role", cell: (role) => <div><p className="font-semibold text-slate-900">{role.name}</p>{role.description && <p className="mt-0.5 text-2xs text-slate-500">{role.description}</p>}</div> },
-            { key: "type", header: "Type", cell: (role) => <span className={role.isSystem ? ui.statusConfirmed : ui.badgeNeutral}>{role.isSystem ? "System" : "Custom"}</span> },
+            { key: "type", header: "Type", cell: (role) => <span className={role.isSystem ? ui.statusConfirmed : ui.badgeNeutral}>{t(role.isSystem ? "System" : "Custom role")}</span> },
             { key: "users", header: "Users", align: "right", cell: (role) => role.userCount },
-            { key: "view", header: "Can view", cell: (role) => { const { viewable } = summarize(role); return `${viewable} of ${modules.length} pages`; } },
-            { key: "edit", header: "Can change data", cell: (role) => { const { editable } = summarize(role); return editable === 0 ? "None" : `${editable} ${editable === 1 ? "page" : "pages"}`; } },
+            { key: "view", header: "Can view", cell: (role) => { const { viewable } = summarize(role); return `${viewable} ${t("of")} ${modules.length} ${t("pages")}`; } },
+            { key: "edit", header: "Can change data", cell: (role) => { const { editable } = summarize(role); return editable === 0 ? t("None") : `${editable} ${t(editable === 1 ? "page" : "pages")}`; } },
             {
               key: "actions",
               header: "",
               className: "text-right whitespace-nowrap",
               cell: (role) => <>
-                <button type="button" className={ui.btnLink} onClick={() => setRoleForm({ role })}>{role.isEditable ? "Edit" : "View"}</button>
-                {role.isEditable && <button type="button" className={`${ui.btnLinkDanger} disabled:cursor-not-allowed disabled:opacity-40`} disabled={role.userCount > 0} title={role.userCount > 0 ? "Move its users to another role first" : undefined} onClick={() => void removeRole(role)}>Delete</button>}
+                <button type="button" className={ui.btnLink} onClick={() => setRoleForm({ role })}>{t(role.isEditable ? "Edit" : "View")}</button>
+                {role.isEditable && <button type="button" className={`${ui.btnLinkDanger} disabled:cursor-not-allowed disabled:opacity-40`} disabled={role.userCount > 0} title={role.userCount > 0 ? t("Move its users to another role first") : undefined} onClick={() => void removeRole(role)}>{t("Delete")}</button>}
               </>,
             },
           ]}

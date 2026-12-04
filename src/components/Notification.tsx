@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Check, TriangleAlert, X } from "lucide-react";
 import * as ui from "../ui/classNames";
+import { t, useLanguage } from "../i18n";
 
 export type NotificationType = "success" | "error" | "warning";
 
@@ -25,6 +26,7 @@ const styles = {
 };
 
 export function Notification() {
+  useLanguage();
   const [notice, setNotice] = useState<Notice | null>(null);
   const [leaving, setLeaving] = useState(false);
 
@@ -66,10 +68,11 @@ export function Notification() {
 
   const style = styles[notice.type];
   const Icon = style.icon;
-  const titleEnd = notice.message.indexOf("\n\n");
-  const hasTitle = notice.type !== "success" && titleEnd > 0 && titleEnd <= 90 && !notice.message.slice(0, titleEnd).includes("\n");
-  const messageTitle = hasTitle ? notice.message.slice(0, titleEnd) : style.title;
-  const messageBody = hasTitle ? notice.message.slice(titleEnd + 2) : notice.message;
+  const localizedMessage = t(notice.message);
+  const titleEnd = localizedMessage.indexOf("\n\n");
+  const hasTitle = notice.type !== "success" && titleEnd > 0 && titleEnd <= 90 && !localizedMessage.slice(0, titleEnd).includes("\n");
+  const messageTitle = hasTitle ? localizedMessage.slice(0, titleEnd) : t(style.title);
+  const messageBody = hasTitle ? localizedMessage.slice(titleEnd + 2) : localizedMessage;
 
   return (
     <div
@@ -86,7 +89,7 @@ export function Notification() {
       >
         <button
           type="button"
-          aria-label="Close notification"
+          aria-label={t("Close notification")}
           className="absolute right-4 top-4 rounded-md p-1 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
           onClick={() => setLeaving(true)}
         >
@@ -111,7 +114,7 @@ export function Notification() {
             className={`${ui.btnPrimary} min-w-32 justify-center px-6 py-2.5 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600`}
             onClick={() => setLeaving(true)}
           >
-            Close
+            {t("Close")}
           </button>
         </div>
         {notice.type === "success" && <span aria-hidden="true" className="notification-progress absolute inset-x-0 bottom-0 h-1 bg-brand-500" />}

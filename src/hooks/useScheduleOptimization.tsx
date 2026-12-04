@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { PropsWithChildren } from "react";
 import { api, currentUsername } from "../api/client";
+import { useLanguage } from "../i18n";
 
 export type OptimizationJobStatus = "Queued" | "Processing" | "Ready" | "Applied" | "Failed" | "Expired" | "Stale";
 
@@ -40,6 +41,7 @@ interface OptimizationContextValue extends OptimizationStatus {
 const OptimizationContext = createContext<OptimizationContextValue | null>(null);
 
 export function ScheduleOptimizationProvider({ children }: PropsWithChildren) {
+  const language = useLanguage();
   const [status, setStatus] = useState<OptimizationStatus>({ busy: false, latest: null, jobs: [] });
   const readKey = `sopra-optimization-read:${currentUsername()}`;
 
@@ -60,7 +62,7 @@ export function ScheduleOptimizationProvider({ children }: PropsWithChildren) {
       jobs: (response.jobs ?? (response.latest ? [response.latest] : []))
         .map((job) => ({ ...job, isRead: seen.has(job.id) })),
     });
-  }, [readIds]);
+  }, [readIds, language]);
 
   useEffect(() => { void refresh().catch(() => undefined); }, [refresh]);
   useEffect(() => {

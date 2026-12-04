@@ -4,7 +4,7 @@ export type PermissionAction = "view" | "create" | "update" | "delete";
 export type PermissionSet = Record<PermissionAction, boolean>;
 export type PermissionMap = Record<string, PermissionSet>;
 
-export type ModuleKey = "dashboard" | "orders" | "machines" | "schedule" | "maintenance" | "setup" | "hot-runner";
+export type ModuleKey = "dashboard" | "orders" | "machines" | "schedule" | "maintenance" | "setup" | "hot-runner" | "bottle";
 
 export const MODULE_ROUTES: ReadonlyArray<{ module: ModuleKey; path: string }> = [
   { module: "dashboard", path: "/" },
@@ -13,7 +13,8 @@ export const MODULE_ROUTES: ReadonlyArray<{ module: ModuleKey; path: string }> =
   { module: "machines", path: "/machines" },
   { module: "maintenance", path: "/maintenance" },
   { module: "setup", path: "/setup" },
-  { module: "hot-runner", path: "/hot-runner" },
+  { module: "bottle", path: "/bottle" },
+  { module: "hot-runner", path: "/bottle" },
 ];
 
 export interface PermissionModuleInfo {
@@ -110,8 +111,7 @@ export function usePermissions() {
     map,
     can: (module: ModuleKey, action: PermissionAction) => can(map, module, action),
     canViewPath: (path: string) => {
-      const route = MODULE_ROUTES.find((item) => item.path === path);
-      return route ? can(map, route.module, "view") : false;
+      return MODULE_ROUTES.some((item) => item.path === path && can(map, item.module, "view"));
     },
   }), [map]);
 }

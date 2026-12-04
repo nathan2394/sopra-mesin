@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { t, useLanguage } from "../i18n";
 
 export function StatsRow({ children }: { children: ReactNode }) {
   return (
@@ -9,10 +10,11 @@ export function StatsRow({ children }: { children: ReactNode }) {
 }
 
 export function StatCard({ value, label }: { value: ReactNode; label: string }) {
+  useLanguage();
   return (
     <div className="flex min-h-20 flex-col justify-center bg-white px-3.5 py-3.5 sm:min-h-0 sm:rounded-lg sm:border sm:border-slate-200 sm:py-3">
       <div className="text-lg font-bold leading-none text-slate-800 tabular-nums">{value}</div>
-      <div className="mt-2 text-2xs text-slate-500">{label}</div>
+      <div className="mt-2 text-xs leading-4 text-slate-600">{t(label)}</div>
     </div>
   );
 }

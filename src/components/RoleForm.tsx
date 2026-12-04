@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Drawer } from "./Drawer";
 import * as ui from "../ui/classNames";
 import { EMPTY_SET, type AdminRole, type PermissionAction, type PermissionMap, type PermissionModuleInfo } from "../auth/permissions";
+import { t, useLanguage } from "../i18n";
 
 export interface RoleDraft {
   name: string;
@@ -24,11 +25,12 @@ const COLUMNS: Array<{ action: PermissionAction; label: string }> = [
 ];
 
 export function RoleForm({ initial, modules, onSave, onCancel }: Props) {
+  useLanguage();
   const readOnly = Boolean(initial && !initial.isEditable);
   const [name, setName] = useState(initial?.name ?? "");
   const [description, setDescription] = useState(initial?.description ?? "");
   const [permissions, setPermissions] = useState<PermissionMap>(() =>
-    Object.fromEntries(modules.map((module) => [module.key, { ...EMPTY_SET, ...(initial?.permissions[module.key] ?? {}) }])));
+    Object.fromEntries(modules.map((module) => [module.key, { ...EMPTY_SET, ...initial?.permissions[module.key] }])));
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -61,32 +63,32 @@ export function RoleForm({ initial, modules, onSave, onCancel }: Props) {
   };
 
   return (
-    <Drawer title={!initial ? "New role" : readOnly ? initial.name : "Edit role"} subtitle={initial && !readOnly ? initial.name : undefined} onClose={onCancel} ariaLabel="Role">
+    <Drawer title={t(!initial ? "New role" : readOnly ? initial.name : "Edit role")} subtitle={initial && !readOnly ? initial.name : undefined} onClose={onCancel} ariaLabel={t("Role")}>
       {readOnly && (
         <p className="rounded-md bg-slate-50 px-3 py-2 text-xs leading-5 text-slate-600">
           {initial?.name === "Admin"
-            ? "Admin is a system role with full access to every page, including Users & Roles. It cannot be changed."
-            : "This is a system role used for automated import. It has no page access and cannot be changed."}
+            ? t("Admin is a system role with full access to every page, including Users & Roles. It cannot be changed.")
+            : t("This is a system role used for automated import. It has no page access and cannot be changed.")}
         </p>
       )}
 
       <label className={ui.label}>
-        Role name
-        <input className={ui.input} maxLength={50} disabled={readOnly} value={name} onChange={(event) => setName(event.target.value)} />
+        {t("Role name")}
+        <input className={ui.input} maxLength={50} disabled={readOnly} value={name} onChange={(event) => setName(event.target.value)} placeholder={t("e.g. Production")} />
       </label>
       <label className={ui.label}>
-        Description
-        <input className={ui.input} maxLength={200} disabled={readOnly} placeholder="Optional" value={description} onChange={(event) => setDescription(event.target.value)} />
+        {t("Description")}
+        <input className={ui.input} maxLength={200} disabled={readOnly} placeholder={t("e.g. Can view and update production schedules")} value={description} onChange={(event) => setDescription(event.target.value)} />
       </label>
 
       <div>
         <div className="mb-2 flex items-center justify-between gap-2">
-          <h3 className="text-sm font-semibold text-slate-900">Page access</h3>
+          <h3 className="text-sm font-semibold text-slate-900">{t("Page access")}</h3>
           {!readOnly && (
             <div className="flex gap-1">
-              <button type="button" className={ui.btnLink} onClick={() => applyPreset("all")}>All access</button>
-              <button type="button" className={ui.btnLink} onClick={() => applyPreset("view")}>View only</button>
-              <button type="button" className={ui.btnLink} onClick={() => applyPreset("none")}>None</button>
+              <button type="button" className={ui.btnLink} onClick={() => applyPreset("all")}>{t("All access")}</button>
+              <button type="button" className={ui.btnLink} onClick={() => applyPreset("view")}>{t("View only")}</button>
+              <button type="button" className={ui.btnLink} onClick={() => applyPreset("none")}>{t("None")}</button>
             </div>
           )}
         </div>
@@ -94,14 +96,14 @@ export function RoleForm({ initial, modules, onSave, onCancel }: Props) {
           <table className={ui.table}>
             <thead>
               <tr>
-                <th className={ui.th}>Page</th>
-                {COLUMNS.map((column) => <th key={column.action} className={`${ui.th} text-center`}>{column.label}</th>)}
+                <th className={ui.th}>{t("Page")}</th>
+                {COLUMNS.map((column) => <th key={column.action} className={`${ui.th} text-center`}>{t(column.label)}</th>)}
               </tr>
             </thead>
             <tbody>
               {modules.map((module) => (
                 <tr key={module.key}>
-                  <td className={`${ui.td} font-medium text-slate-800`}>{module.label}</td>
+                  <td className={`${ui.td} font-medium text-slate-800`}>{t(module.label)}</td>
                   {COLUMNS.map((column) => {
                     const supported = module.actions.includes(column.action);
                     return (
@@ -110,12 +112,12 @@ export function RoleForm({ initial, modules, onSave, onCancel }: Props) {
                           <input
                             type="checkbox"
                             className="h-4 w-4 accent-brand-600"
-                            aria-label={`${module.label}: ${column.label}`}
+                            aria-label={`${t(module.label)}: ${t(column.label)}`}
                             disabled={readOnly}
                             checked={permissions[module.key]?.[column.action] === true}
                             onChange={(event) => toggle(module.key, column.action, event.target.checked)}
                           />
-                        ) : <span className="text-slate-300" aria-label="Not applicable">—</span>}
+                        ) : <span className="text-slate-300" aria-label={t("Not applicable")}>—</span>}
                       </td>
                     );
                   })}
@@ -125,15 +127,15 @@ export function RoleForm({ initial, modules, onSave, onCancel }: Props) {
           </table>
         </div>
         <p className="mt-2 text-2xs leading-4 text-slate-500">
-          Insert, Update and Delete include View. Dashboard and Setup are read-only pages. Pages that use data from other pages (for example Schedule) keep working without View on those pages.
+          {t("Insert, Update and Delete include View. Dashboard and Setup are read-only pages. Pages that use data from other pages (for example Schedule) keep working without View on those pages.")}
         </p>
       </div>
 
       {error && <div role="alert" className={ui.bannerError}>{error}</div>}
 
       <div className="mt-2 flex justify-end gap-2.5">
-        <button type="button" className={ui.btnSecondary} onClick={onCancel}>{readOnly ? "Close" : "Cancel"}</button>
-        {!readOnly && <button type="button" className={ui.btnPrimary} disabled={saving} onClick={() => void submit()}>{saving ? "Saving..." : initial ? "Save changes" : "Create role"}</button>}
+        <button type="button" className={ui.btnSecondary} onClick={onCancel}>{t(readOnly ? "Close" : "Cancel")}</button>
+        {!readOnly && <button type="button" className={ui.btnPrimary} disabled={saving} onClick={() => void submit()}>{t(saving ? "Saving..." : initial ? "Save changes" : "Create role")}</button>}
       </div>
     </Drawer>
   );

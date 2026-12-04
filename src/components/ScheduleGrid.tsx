@@ -6,6 +6,7 @@ import { addWibDays, formatDate, formatMonthDay, formatScheduleDateTime, wibInpu
 import { Select } from "../ui/Select";
 import { ScheduleBlock } from "./ScheduleBlock";
 import * as ui from "../ui/classNames";
+import { formatNumber, t, useLanguage } from "../i18n";
 
 interface Props {
   machines: Machine[];
@@ -24,6 +25,7 @@ const INFO_COLS = "minmax(0,8fr) minmax(0,8fr) minmax(0,10fr) minmax(0,19fr)";
 const GRID_COLS = `${INFO_COLS} minmax(0,55fr)`;
 
 export function ScheduleGrid({ machines, jobs, maintenanceWindows, weekStart, weekEnd, onWeekOffsetChange, isLoading, onSelectJob, onSelectMaintenance, onJobMoved }: Props) {
+  useLanguage();
   const [machineId, setMachineId] = useState("All");
   const [cavity, setCavity] = useState("All");
   const [search, setSearch] = useState("");
@@ -88,37 +90,37 @@ export function ScheduleGrid({ machines, jobs, maintenanceWindows, weekStart, we
       <div className={ui.cx("sticky top-13.25 z-[5] rounded-t-xl bg-white transition-[margin-top,box-shadow] duration-150", isStuck ? "mt-3 shadow-[0_1px_0_rgba(15,23,42,0.06)]" : "mt-0 shadow-none")}>
         <div className="grid grid-cols-1 gap-3 rounded-t-xl border-b border-slate-200 p-4 sm:grid-cols-2 lg:grid-cols-[220px_150px_150px_1fr] lg:items-end">
           <div className="text-2xs font-medium text-slate-500">
-            <div>Week</div>
+            <div>{t("Week")}</div>
             <div className="mt-1 grid h-9 grid-cols-[32px_minmax(0,1fr)_32px] items-stretch overflow-hidden rounded-md border border-slate-200 bg-white">
-              <button type="button" className="grid h-full place-items-center border-r border-slate-200 text-slate-500 hover:bg-slate-50" onClick={() => onWeekOffsetChange((value) => value - 1)} aria-label="Previous week"><ChevronLeft size={14} /></button>
+              <button type="button" className="grid h-full place-items-center border-r border-slate-200 text-slate-500 hover:bg-slate-50" onClick={() => onWeekOffsetChange((value) => value - 1)} aria-label={t("Previous week")}><ChevronLeft size={14} /></button>
               <div className="flex min-w-0 items-center justify-center gap-1.5 px-2 text-2xs font-semibold text-slate-700"><CalendarDays size={13} /><span className="truncate">{formatMonthDay(weekStart)} - {formatDate(weekEnd.getTime() - 1)}</span></div>
-              <button type="button" className="grid h-full place-items-center border-l border-slate-200 text-slate-500 hover:bg-slate-50" onClick={() => onWeekOffsetChange((value) => value + 1)} aria-label="Next week"><ChevronRight size={14} /></button>
+              <button type="button" className="grid h-full place-items-center border-l border-slate-200 text-slate-500 hover:bg-slate-50" onClick={() => onWeekOffsetChange((value) => value + 1)} aria-label={t("Next week")}><ChevronRight size={14} /></button>
             </div>
           </div>
-          <label className="text-2xs font-medium text-slate-500">Machine
-            <div className="mt-1"><Select value={machineId} onChange={setMachineId} options={[{ value: "All", label: "All machines" }, ...[...machines].sort((a, b) => Number(a.id) - Number(b.id)).map((machine) => ({ value: machine.id, label: machine.lineCode }))]} buttonClassName="relative h-9 w-full rounded-md border border-slate-200 bg-white px-3 pr-8 text-left text-xs text-slate-700" /></div>
+          <label className="text-xs font-medium text-slate-600">{t("Machine")}
+            <div className="mt-1"><Select value={machineId} onChange={setMachineId} options={[{ value: "All", label: t("All machines") }, ...[...machines].sort((a, b) => Number(a.id) - Number(b.id)).map((machine) => ({ value: machine.id, label: machine.lineCode }))]} buttonClassName="relative h-9 w-full rounded-md border border-slate-200 bg-white px-3 pr-8 text-left text-sm text-slate-700" /></div>
           </label>
-          <label className="text-2xs font-medium text-slate-500">Current cavity
-            <div className="mt-1"><Select value={cavity} onChange={setCavity} options={[{ value: "All", label: "All cavities" }, ...cavityOptions.map((value) => ({ value: String(value), label: `Cavity ${value}` }))]} buttonClassName="relative h-9 w-full rounded-md border border-slate-200 bg-white px-3 pr-8 text-left text-xs text-slate-700" /></div>
+          <label className="text-xs font-medium text-slate-600">{t("Current cavity")}
+            <div className="mt-1"><Select value={cavity} onChange={setCavity} options={[{ value: "All", label: t("All cavities") }, ...cavityOptions.map((value) => ({ value: String(value), label: `Cavity ${value}` }))]} buttonClassName="relative h-9 w-full rounded-md border border-slate-200 bg-white px-3 pr-8 text-left text-sm text-slate-700" /></div>
           </label>
-          <label className="min-w-0 text-2xs font-medium text-slate-500 sm:col-span-2 lg:col-span-1">Search
-            <div className="mt-1 flex h-9 items-center gap-2 rounded-md border border-slate-200 px-3"><Search size={14} className="text-slate-400" /><input className="min-w-0 flex-1 border-0 bg-transparent text-xs text-slate-800 outline-none" placeholder="PO# / Customer / Item" value={search} onChange={(event) => setSearch(event.target.value)} /></div>
+          <label className="min-w-0 text-xs font-medium text-slate-600 sm:col-span-2 lg:col-span-1">{t("Search")}
+            <div className="mt-1 flex h-9 items-center gap-2 rounded-md border border-slate-200 px-3"><Search size={14} className="text-slate-400" /><input className="min-w-0 flex-1 border-0 bg-transparent text-sm text-slate-800 outline-none" placeholder={t("Order, customer, or product")} value={search} onChange={(event) => setSearch(event.target.value)} /></div>
           </label>
         </div>
 
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-slate-200 px-4 py-2.5 text-2xs text-slate-500">
-          {[JobStatus.Open, JobStatus.ProductionProgress, JobStatus.ProductionComplete, JobStatus.ProductionPending]
-            .map((jobStatus): readonly [string, string] => [ui.scheduleToneClass(jobStatus, false), jobStatus])
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-slate-200 px-4 py-2.5 text-xs text-slate-600">
+          {[[JobStatus.Open, "Planned"], [JobStatus.ProductionProgress, "In progress"], [JobStatus.ProductionComplete, "Done"], [JobStatus.ProductionPending, "Paused"]]
+            .map(([jobStatus, label]): readonly [string, string] => [ui.scheduleToneClass(jobStatus, false), label])
             .concat([[ui.scheduleToneClass(undefined, true), "Maintenance"]])
-            .map(([tone, label]) => <span key={label} className="flex items-center gap-1.5"><i className={`h-2.5 w-2.5 rounded-full ${tone}`} />{label}</span>)}
+            .map(([tone, label]) => <span key={label} className="flex items-center gap-1.5"><i className={`h-2.5 w-2.5 rounded-full ${tone}`} />{t(label)}</span>)}
         </div>
 
         <div ref={headerScrollRef} data-testid="schedule-grid-header" className="hidden overflow-hidden bg-slate-50 md:block">
           <div className="grid min-w-[900px] w-full text-xs tabular-nums" style={{ gridTemplateColumns: GRID_COLS }}>
-            <div className={ui.cx(ui.th, "flex items-center whitespace-nowrap px-2!")}>Order No.</div>
-            <div className={ui.cx(ui.th, "flex items-center whitespace-nowrap px-2!")}>Item</div>
-            <div className={ui.cx(ui.th, "flex items-center whitespace-nowrap px-2!")}>Delivery Due</div>
-            <div className={ui.cx(ui.th, "flex items-center whitespace-nowrap px-2! pl-3!")}>Production Window</div>
+            <div className={ui.cx(ui.th, "flex items-center whitespace-nowrap px-2!")}>{t("Order No.")}</div>
+            <div className={ui.cx(ui.th, "flex items-center whitespace-nowrap px-2!")}>{t("Item")}</div>
+            <div className={ui.cx(ui.th, "flex items-center whitespace-nowrap px-2!")}>{t("Delivery Due")}</div>
+            <div className={ui.cx(ui.th, "flex items-center whitespace-nowrap px-2! pl-3!")}>{t("Production Window")}</div>
             <div className="border-b border-l border-slate-200 bg-slate-50">
               <div className="border-b border-slate-200 py-2 text-center text-2xs font-semibold normal-case tracking-normal text-slate-500">{formatDate(weekStart)} - {formatDate(weekEnd.getTime() - 1)}</div>
               <div className="grid grid-cols-7">{days.map((date) => <span key={date.getTime()} className="border-r border-slate-200 py-2 text-center text-2xs font-semibold normal-case tracking-normal text-slate-500 last:border-r-0">{wibInputDate(date).slice(8, 10)}</span>)}</div>
@@ -132,9 +134,9 @@ export function ScheduleGrid({ machines, jobs, maintenanceWindows, weekStart, we
       }}>
         <div className="grid min-w-[900px] w-full text-xs tabular-nums" style={{ gridTemplateColumns: GRID_COLS }}>
           {isLoading ? (
-            <div role="status" className="col-span-5 flex items-center justify-center gap-2 px-4 py-8 text-center text-xs text-slate-500"><LoaderCircle size={14} className="animate-spin text-brand-600" />Loading data...</div>
+            <div role="status" className="col-span-5 flex items-center justify-center gap-2 px-4 py-8 text-center text-xs text-slate-500"><LoaderCircle size={14} className="animate-spin text-brand-600" />{t("Loading data...")}</div>
           ) : groups.length === 0 ? (
-            <div className="col-span-5 px-4 py-8 text-center text-xs text-slate-500">No jobs or maintenance in this week.</div>
+            <div className="col-span-5 px-4 py-8 text-center text-xs text-slate-500">{t("No jobs or maintenance in this week.")}</div>
           ) : groups.map((groupMachineId) => {
             const rows = rowsForMachine(groupMachineId);
             const entryCount = rows.length;
@@ -144,9 +146,9 @@ export function ScheduleGrid({ machines, jobs, maintenanceWindows, weekStart, we
               <div className="contents" key={groupMachineId} data-drop-machine-id={groupMachineId} data-drop-enabled={machine?.isActive === true}>
                 <button type="button" data-machine-heading aria-expanded={!collapsed} onClick={() => toggleMachine(groupMachineId)} className="col-span-5 flex h-10 items-center gap-2.5 border-b border-slate-200 bg-slate-50 px-3 text-left text-xs font-semibold text-slate-700 hover:bg-slate-100">
                   <ChevronRight size={13} className={`shrink-0 transition-transform ${collapsed ? "" : "rotate-90"}`} />
-                  <span className="truncate">{machine?.lineCode ?? "Unassigned"}</span>
+                  <span className="truncate">{machine?.lineCode ?? t("Unassigned")}</span>
                   <span className="ml-auto shrink-0 rounded-md border border-slate-300 bg-white px-2.5 py-1 font-medium text-slate-700">Cavity {machine?.cavity ?? "—"}</span>
-                  <span className="shrink-0 rounded-md bg-brand-100 px-3 py-1 font-semibold tabular-nums text-brand-700">{entryCount} {entryCount === 1 ? "entry" : "entries"}</span>
+                  <span className="shrink-0 rounded-md bg-brand-100 px-3 py-1 font-semibold tabular-nums text-brand-700">{entryCount} {t(entryCount === 1 ? "entry" : "entries")}</span>
                 </button>
                 {!collapsed && rows.map((row) => row.type === "job" ? (
                   <div className="contents group" key={`job-${row.job.id}`}>
@@ -176,9 +178,9 @@ export function ScheduleGrid({ machines, jobs, maintenanceWindows, weekStart, we
 
       <div className="md:hidden">
         {isLoading ? (
-          <div role="status" className="flex items-center justify-center gap-2 px-4 py-8 text-xs text-slate-500"><LoaderCircle size={14} className="animate-spin text-brand-600" />Loading data...</div>
+          <div role="status" className="flex items-center justify-center gap-2 px-4 py-8 text-xs text-slate-500"><LoaderCircle size={14} className="animate-spin text-brand-600" />{t("Loading data...")}</div>
         ) : groups.length === 0 ? (
-          <div className="px-4 py-8 text-center text-xs text-slate-500">No jobs or maintenance in this week.</div>
+          <div className="px-4 py-8 text-center text-xs text-slate-500">{t("No jobs or maintenance in this week.")}</div>
         ) : groups.map((groupMachineId) => {
           const rows = rowsForMachine(groupMachineId);
           const machine = machineById.get(groupMachineId);
@@ -187,9 +189,9 @@ export function ScheduleGrid({ machines, jobs, maintenanceWindows, weekStart, we
             <div key={`agenda-${groupMachineId}`}>
               <button type="button" aria-expanded={!collapsed} onClick={() => toggleMachine(groupMachineId)} className="flex h-11 w-full items-center gap-2 border-b border-slate-200 bg-slate-50 px-3 text-left text-xs font-semibold text-slate-700 hover:bg-slate-100">
                 <ChevronRight size={14} className={`shrink-0 transition-transform ${collapsed ? "" : "rotate-90"}`} />
-                <span className="min-w-0 truncate">{machine?.lineCode ?? "Unassigned"}</span>
+                <span className="min-w-0 truncate">{machine?.lineCode ?? t("Unassigned")}</span>
                 <span className="ml-auto shrink-0 rounded-md border border-slate-300 bg-white px-2 py-1 text-2xs font-medium text-slate-700">Cavity {machine?.cavity ?? "—"}</span>
-                <span className="shrink-0 rounded-md bg-brand-100 px-2.5 py-1 text-2xs font-semibold tabular-nums text-brand-700">{rows.length} {rows.length === 1 ? "entry" : "entries"}</span>
+                <span className="shrink-0 rounded-md bg-brand-100 px-2.5 py-1 text-2xs font-semibold tabular-nums text-brand-700">{rows.length} {t(rows.length === 1 ? "entry" : "entries")}</span>
               </button>
               {!collapsed && <div className="divide-y divide-slate-200">
                 {rows.map((row) => row.type === "job" ? (
@@ -198,12 +200,12 @@ export function ScheduleGrid({ machines, jobs, maintenanceWindows, weekStart, we
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center gap-1.5 text-xs font-semibold text-slate-800">
                         {row.job.isLocked && <LockKeyhole size={11} className="shrink-0 text-slate-500" />}
-                        <span className="truncate">{row.job.sourceOrderRefs || "No order"}</span>
+                        <span className="truncate">{row.job.sourceOrderRefs || t("No order")}</span>
                       </span>
                       <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-slate-600"><span className="truncate">{row.job.productName}</span>{row.job.issue && <span className="inline-flex shrink-0 items-center gap-0.5 text-3xs font-medium text-amber-700"><TriangleAlert size={10} aria-hidden="true" />Issue</span>}</span>
                       <span className="mt-1 block text-2xs tabular-nums text-slate-500">{formatScheduleDateTime(row.job.startAt)} → {formatScheduleDateTime(row.job.endAt)}</span>
                     </span>
-                    <span className="shrink-0 text-right text-2xs font-semibold text-slate-500">Due<br />{row.job.deliveryDate ? formatMonthDay(row.job.deliveryDate) : "—"}</span>
+                    <span className="shrink-0 text-right text-2xs font-semibold text-slate-500">{t("Due")}<br />{row.job.deliveryDate ? formatMonthDay(row.job.deliveryDate) : "—"}</span>
                   </button>
                 ) : (
                   <button type="button" key={`agenda-maintenance-${row.window.id}`} onClick={() => onSelectMaintenance?.(row.window)} className="flex w-full items-start gap-3 bg-red-50 px-3 py-3 text-left text-red-700 hover:bg-red-100">
@@ -240,7 +242,7 @@ function ScheduleBar({ job, weekStart, onSelect, onMove, wrapperClassName }: { j
       end={end}
       weekStart={weekStart}
       title={job.productName}
-      subtitle={`Qty ${job.qty.toLocaleString()}`}
+      subtitle={`Qty ${formatNumber(job.qty)}`}
       locked={job.isLocked}
       issue={job.issue}
       toneClassName={tone}
