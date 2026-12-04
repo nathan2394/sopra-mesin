@@ -5,6 +5,7 @@ import type { Machine, MachineDraft, WarehouseOption } from "../types";
 import { Drawer } from "./Drawer";
 import { Select } from "../ui/Select";
 import * as ui from "../ui/classNames";
+import { t, useLanguage } from "../i18n";
 
 const MACHINE_NAME_OPTIONS = [
   { value: "AOKI", label: "AOKI" },
@@ -46,11 +47,13 @@ const defaultWarehouseCode = (lineCode: string) => {
   const normalized = lineCode.trim().toUpperCase();
 
   if (normalized.startsWith("P1")) return "WH01-2";
-  if (normalized.startsWith("P2")) return "WH03-2";
+  if (normalized.startsWith("P2")) return "WH02-2";
+  if (normalized.startsWith("P3")) return "WH03-2";
   return "";
 };
 
 export function MachineForm({ initial, onSave, onCancel }: Props) {
+  useLanguage();
   const [draft, setDraft] = useState<MachineDraft>(initial ? toDraft(initial) : emptyDraft());
   const [products, setProducts] = useState<ManualProduct[]>([]);
   const [productsLoading, setProductsLoading] = useState(true);
@@ -101,7 +104,7 @@ export function MachineForm({ initial, onSave, onCancel }: Props) {
 
   const handleSave = () => {
     if (!initial && (!draft.lineCode.trim() || !draft.name.trim() || !draft.machineType.trim() || !draft.warehouseCode)) {
-      setError("Isi kode, nama, jenis mesin, dan warehouse sebelum menyimpan.");
+      setError("Isi kode, nama, jenis mesin, dan plant sebelum menyimpan.");
       return;
     }
     if (!initial && !/^[A-Za-z0-9-]+$/.test(draft.lineCode)) {
@@ -118,10 +121,10 @@ export function MachineForm({ initial, onSave, onCancel }: Props) {
   }));
 
   return (
-    <Drawer title={initial ? "Edit machine" : "New machine"} onClose={onCancel} ariaLabel="Machine">
+    <Drawer title={t(initial ? "Edit machine" : "New machine")} onClose={onCancel} ariaLabel={t("Machine")}>
       <div className="grid grid-cols-2 gap-3">
         <label className={ui.label}>
-          Machine code
+          {t("Machine code")}
           <input
             className={ui.input}
             placeholder="P1-AK-7"
@@ -149,7 +152,7 @@ export function MachineForm({ initial, onSave, onCancel }: Props) {
           />
         </label>
         <label className={ui.label}>
-          Name
+          {t("Name")}
           <Select
             value={draft.name}
             disabled={Boolean(initial)}
@@ -160,7 +163,7 @@ export function MachineForm({ initial, onSave, onCancel }: Props) {
       </div>
 
       <label className={ui.label}>
-        Machine type
+        {t("Machine type")}
         <input
           className={ui.input}
           placeholder="250-7"
@@ -171,8 +174,8 @@ export function MachineForm({ initial, onSave, onCancel }: Props) {
       </label>
 
       <label className={ui.label}>
-        Warehouse
-        {initial ? <input className={ui.input} value={draft.warehouseCode} disabled /> : (
+        {t("Plant")}
+        {initial ? <input className={ui.input} value={draft.warehouseCode === "WH01-2" ? "Plant 1" : draft.warehouseCode === "WH02-2" ? "Plant 2" : draft.warehouseCode === "WH03-2" ? "Plant 3" : draft.warehouseCode} disabled /> : (
           <Select
             value={draft.warehouseCode}
             onChange={(warehouseCode) => {
@@ -197,17 +200,17 @@ export function MachineForm({ initial, onSave, onCancel }: Props) {
             disabled={Boolean(initial)}
             onChange={(e) => setDraft({ ...draft, isActive: e.target.checked })}
           />
-          Active
+          {t("Active")}
         </span>
       </label>
 
       <label className={ui.label}>
-        Banned items
+        {t("Items this machine cannot make")}
         <Select
           value=""
           onChange={(value) => setDraft((current) => ({ ...current, bannedItems: [...current.bannedItems, value] }))}
           options={productOptions.filter((option) => !draft.bannedItems.includes(option.value))}
-          placeholder={productsLoading ? "Memuat item..." : "Cari item"}
+          placeholder={t(productsLoading ? "Loading products..." : "Search product name or code")}
           maxVisible={80}
           fiveRowOptions
           portal
@@ -219,17 +222,17 @@ export function MachineForm({ initial, onSave, onCancel }: Props) {
       {draft.bannedItems.length > 0 && <div className="flex flex-wrap gap-2">
         {draft.bannedItems.map((value) => <span key={value} className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">
           <span className="truncate">{productOptions.find((option) => option.value === value)?.label ?? value}</span>
-          <button type="button" aria-label={`Remove banned item ${value}`} className="rounded-full p-0.5 text-slate-400 hover:bg-slate-200 hover:text-slate-700" onClick={() => setDraft((current) => ({ ...current, bannedItems: current.bannedItems.filter((item) => item !== value) }))}><X size={14} /></button>
+          <button type="button" aria-label={`${t("Remove banned item")} ${value}`} className="rounded-full p-0.5 text-slate-400 hover:bg-slate-200 hover:text-slate-700" onClick={() => setDraft((current) => ({ ...current, bannedItems: current.bannedItems.filter((item) => item !== value) }))}><X size={14} /></button>
         </span>)}
       </div>}
 
       <label className={ui.label}>
-        Dedicated items
+        {t("Items only this machine can make")}
         <Select
           value=""
           onChange={(value) => setDraft((current) => ({ ...current, dedicatedItems: [...current.dedicatedItems, value] }))}
           options={productOptions.filter((option) => !draft.dedicatedItems.includes(option.value))}
-          placeholder={productsLoading ? "Memuat item..." : "Cari item"}
+          placeholder={t(productsLoading ? "Loading products..." : "Search product name or code")}
           maxVisible={80}
           fiveRowOptions
           portal
@@ -241,27 +244,27 @@ export function MachineForm({ initial, onSave, onCancel }: Props) {
       {draft.dedicatedItems.length > 0 && <div className="flex flex-wrap gap-2">
         {draft.dedicatedItems.map((value) => <span key={value} className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">
           <span className="truncate">{productOptions.find((option) => option.value === value)?.label ?? value}</span>
-          <button type="button" aria-label={`Remove dedicated item ${value}`} className="rounded-full p-0.5 text-slate-400 hover:bg-slate-200 hover:text-slate-700" onClick={() => setDraft((current) => ({ ...current, dedicatedItems: current.dedicatedItems.filter((item) => item !== value) }))}><X size={14} /></button>
+          <button type="button" aria-label={`${t("Remove dedicated item")} ${value}`} className="rounded-full p-0.5 text-slate-400 hover:bg-slate-200 hover:text-slate-700" onClick={() => setDraft((current) => ({ ...current, dedicatedItems: current.dedicatedItems.filter((item) => item !== value) }))}><X size={14} /></button>
         </span>)}
       </div>}
 
       {error && <div className={ui.bannerError}>{error}</div>}
-      {productsError && <div className={ui.bannerError}>Daftar item gagal dimuat. {productsError} <button type="button" className="underline" onClick={() => { setProductsLoading(true); setProductsRetry((value) => value + 1); }}>Coba lagi</button></div>}
+      {productsError && <div className={ui.bannerError}>{t("Daftar item gagal dimuat.")} {productsError} <button type="button" className="underline" onClick={() => { setProductsLoading(true); setProductsRetry((value) => value + 1); }}>{t("Coba lagi")}</button></div>}
       {!initial && warehouseError && (
         <div className={ui.bannerError}>
-          Daftar warehouse belum dapat dimuat. Tutup drawer lalu coba lagi.
+          {t("Daftar plant belum dapat dimuat. Tutup panel lalu coba lagi.")}
         </div>
       )}
 
       <div className="mt-2 flex justify-end gap-2.5">
-        <button type="button" className={ui.btnSecondary} onClick={onCancel}>Cancel</button>
+        <button type="button" className={ui.btnSecondary} onClick={onCancel}>{t("Cancel")}</button>
         <button
           type="button"
           className={ui.btnPrimary}
           disabled={!initial && (warehouseLoading || warehouseError)}
           onClick={handleSave}
         >
-          {initial ? "Save changes" : "Add machine"}
+          {t(initial ? "Save changes" : "Add machine")}
         </button>
       </div>
     </Drawer>

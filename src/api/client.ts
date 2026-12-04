@@ -1,5 +1,6 @@
 import { queueWarning } from "../components/Notification";
 import { clearPermissions, setPermissions, type PermissionMap } from "../auth/permissions";
+import { getLanguage, t } from "../i18n";
 
 const API_URL = import.meta.env?.VITE_API_URL ?? "https://localhost:5081/api";
 const TOKEN_KEY = "sopra-mesin-token";
@@ -12,6 +13,7 @@ const pendingGets = new Map<string, Promise<unknown>>();
 interface ApiResponse<T> {
   success: boolean;
   message?: string;
+  code?: string;
   data: T;
 }
 
@@ -120,43 +122,44 @@ async function send<T>(path: string, init: RequestInit): Promise<T> {
     headers: {
       ...(init.body && !(init.body instanceof FormData) ? { "Content-Type": "application/json" } : {}),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      "Accept-Language": getLanguage(),
       ...init.headers,
     },
-  }).catch(() => { throw new Error("Koneksi ke server terputus\n\nPeriksa koneksi internet. Jika sedang menyimpan, muat ulang dan periksa data sebelum mencoba lagi."); });
+  }).catch(() => { throw new Error(t("Koneksi ke server terputus\n\nPeriksa koneksi internet. Jika sedang menyimpan, muat ulang dan periksa data sebelum mencoba lagi.")); });
 
   if (response.status === 401 && token) {
     // A request sent before a password change may finish after the new JWT
     // has been saved. It must not sign out the freshly renewed session.
     if (localStorage.getItem(TOKEN_KEY) !== token)
-      throw new Error("Sesi telah diperbarui\n\nSilakan muat ulang data yang sedang dibuka.");
+      throw new Error(t("Sesi telah diperbarui\n\nSilakan muat ulang data yang sedang dibuka."));
     logout();
-    queueWarning("Sesi masuk berakhir\n\nSilakan masuk kembali.");
+    queueWarning(t("Sesi masuk berakhir\n\nSilakan masuk kembali."));
     window.location.reload();
-    throw new Error("Sesi masuk berakhir\n\nSilakan masuk kembali.");
+    throw new Error(t("Sesi masuk berakhir\n\nSilakan masuk kembali."));
   }
   if (response.status === 204) return undefined as T;
-  if (response.status === 401) throw new Error("Perlu masuk kembali\n\nSilakan masuk untuk melanjutkan.");
-  if (response.status === 403) throw new Error("Akses tidak diizinkan\n\nHubungi administrator untuk memeriksa hak akses akun.");
-  if (response.status === 413) throw new Error("File terlalu besar\n\nKurangi ukuran file sebelum mengunggah kembali.");
-  if (response.status === 429) throw new Error("Terlalu banyak permintaan\n\nTunggu sebentar sebelum mencoba lagi.");
-  if (response.status >= 500) throw new Error("Layanan sedang mengalami gangguan\n\nPerubahan mungkin belum tersimpan. Muat ulang halaman dan periksa data sebelum mencoba lagi. Jika tetap gagal, hubungi administrator dan sebutkan waktu kejadiannya.");
+  if (response.status === 401) throw new Error(t("Perlu masuk kembali\n\nSilakan masuk untuk melanjutkan."));
+  if (response.status === 403) throw new Error(t("Akses tidak diizinkan\n\nHubungi administrator untuk memeriksa hak akses akun."));
+  if (response.status === 413) throw new Error(t("File terlalu besar\n\nKurangi ukuran file sebelum mengunggah kembali."));
+  if (response.status === 429) throw new Error(t("Terlalu banyak permintaan\n\nTunggu sebentar sebelum mencoba lagi."));
+  if (response.status >= 500) throw new Error(t("Layanan sedang mengalami gangguan\n\nPerubahan mungkin belum tersimpan. Muat ulang halaman dan periksa data sebelum mencoba lagi. Jika tetap gagal, hubungi administrator dan sebutkan waktu kejadiannya."));
 
   const text = await response.text();
   let payload: ApiResponse<T> | undefined;
   try {
     payload = text ? JSON.parse(text) as ApiResponse<T> : undefined;
   } catch {
-    if (!response.ok) throw new Error("Permintaan belum dapat diproses\n\nServer tidak memberikan respons yang sesuai. Muat ulang dan periksa data sebelum mencoba lagi; hubungi administrator jika masalah berulang.");
-    throw new Error("Respons server tidak dapat dibaca\n\nMuat ulang dan periksa data sebelum mencoba lagi.");
+    if (!response.ok) throw new Error(t("Permintaan belum dapat diproses\n\nServer tidak memberikan respons yang sesuai. Muat ulang dan periksa data sebelum mencoba lagi; hubungi administrator jika masalah berulang."));
+    throw new Error(t("Respons server tidak dapat dibaca\n\nMuat ulang dan periksa data sebelum mencoba lagi."));
   }
   if (!response.ok || !payload?.success) {
     if (payload?.message && /(?:System\.|SqlException|DbUpdateException|stack trace|\bat .*:line \d|log API|callback|FOREIGN KEY|Invalid column)/i.test(payload.message))
-      throw new Error("Data belum dapat diproses\n\nMuat ulang halaman dan periksa data sebelum mencoba lagi. Jika tetap gagal, hubungi administrator dan sebutkan waktu kejadiannya.");
+      throw new Error(t("Data belum dapat diproses\n\nMuat ulang halaman dan periksa data sebelum mencoba lagi. Jika tetap gagal, hubungi administrator dan sebutkan waktu kejadiannya."));
     throw new Error(payload?.message || (response.status === 403
-      ? "Akses tidak diizinkan\n\nHubungi administrator untuk memeriksa hak akses akun."
-      : response.status === 400 ? "Data belum sesuai\n\nPeriksa isian wajib, angka, serta tanggal sebelum mencoba lagi."
-      : response.status === 404 ? "Data tidak ditemukan\n\nMuat ulang halaman untuk melihat data terbaru."
-      : "Permintaan belum dapat diproses\n\nMuat ulang dan periksa data sebelum mencoba lagi."));
+      ? t("Akses tidak diizinkan\n\nHubungi administrator untuk memeriksa hak akses akun.")
+      : response.status === 400 ? t("Data belum sesuai\n\nPeriksa isian wajib, angka, serta tanggal sebelum mencoba lagi.")
+      : response.status === 404 ? t("Data tidak ditemukan\n\nMuat ulang halaman untuk melihat data terbaru.")
+      : t("Permintaan belum dapat diproses\n\nMuat ulang dan periksa data sebelum mencoba lagi.")));
   }
   return payload.data;
 }
@@ -165,13 +168,14 @@ export function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const method = (init.method ?? "GET").toUpperCase();
   if (method !== "GET" || init.body) return send<T>(path, init);
 
-  const pending = pendingGets.get(path);
+  const key = `${getLanguage()}:${path}`;
+  const pending = pendingGets.get(key);
   if (pending) return pending as Promise<T>;
 
   const request = send<T>(path, init);
-  pendingGets.set(path, request);
+  pendingGets.set(key, request);
   void request.finally(() => {
-    if (pendingGets.get(path) === request) pendingGets.delete(path);
+    if (pendingGets.get(key) === request) pendingGets.delete(key);
   }).catch(() => undefined);
   return request;
 }

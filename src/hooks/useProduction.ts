@@ -472,11 +472,11 @@ export function useProduction(options: ProductionOptions = {}) {
         return !production || corrective.length !== 1 || corrective[0].machineId !== production.machineId;
       });
       if (incompletePending) throw new Error(
-        `Jadwal tertahan tidak lengkap\n\nAI harus mengembalikan produksi dan corrective maintenance untuk ${incompletePending.itemName} di ${incompletePending.machineLineCode}. Keduanya harus terhubung ke order yang sama dan memakai mesin yang sama. Tidak ada jadwal yang diterapkan.`);
+        `Jadwal tertahan tidak lengkap\n\nHasil optimasi belum memuat produksi dan waktu perbaikan mesin untuk ${incompletePending.itemName} di ${incompletePending.machineLineCode}. Keduanya harus untuk order dan mesin yang sama. Jadwal lama tetap dipakai. Jalankan Optimize Schedule kembali.`);
       const missingLocked = allJobs.find((job) => job.isLocked && !protectedScheduleIds.has(job.id) &&
         itemIdOf(job) && !returnedItemIds.has(itemIdOf(job)!));
       if (missingLocked) throw new Error(
-        `Jadwal terkunci tidak lengkap\n\nAI tidak mengembalikan jadwal terkunci untuk ${missingLocked.itemName} di ${missingLocked.machineLineCode}. Hasil optimasi tidak diterapkan. Jalankan Optimize Schedule kembali.`);
+        `Jadwal terkunci tidak lengkap\n\nHasil optimasi belum memuat ${missingLocked.itemName} di ${missingLocked.machineLineCode} yang terkunci. Jadwal lama tetap dipakai. Jalankan Optimize Schedule kembali.`);
       const hasBufferResult = optimized.orderSchedules.some((row) => row.itemId.startsWith("B-"));
       const claimedScheduleIds = new Set<number>();
 
@@ -497,9 +497,9 @@ export function useProduction(options: ProductionOptions = {}) {
             const aiMachine = allJobs.find((job) => job.machineId === result.machineId)?.machineLineCode ?? "mesin lain";
             const reason = Date.parse(matched.startsAt) <= now ? "Produksi sedang berjalan."
               : startedSetupIds.has(matched.setupMaintenanceId ?? 0) ? "Setup atau produksi dalam grup sudah mulai."
-              : activeCorrectiveScheduleIds.has(matched.id) || matched.status === "Production Pending" ? "Produksi tertahan corrective maintenance."
+              : activeCorrectiveScheduleIds.has(matched.id) || matched.status === "Production Pending" ? "Produksi sedang tertahan karena perbaikan mesin."
               : "Status produksi belum memungkinkan perubahan.";
-            throw new Error(`Jadwal yang dilindungi tidak boleh berubah\n\n${reason} AI mengubah mesin, waktu, atau detail produksinya.\n\nOrder: ${matched.order?.orderNumber || "—"}\nProduk: ${matched.itemName}\nMesin saat ini: ${matched.machineLineCode}\nMulai: ${formatDateTime(matched.startsAt)} WIB\nSelesai: ${formatDateTime(matched.endsAt)} WIB\nMesin dari AI: ${aiMachine}\n\nTidak ada jadwal yang diterapkan. Jalankan Optimize Schedule kembali.`);
+            throw new Error(`Jadwal yang harus tetap sama berubah\n\n${reason} Hasil optimasi memindahkan mesin, waktu, atau rincian produksinya.\n\nOrder: ${matched.order?.orderNumber || "—"}\nProduk: ${matched.itemName}\nMesin saat ini: ${matched.machineLineCode}\nMulai: ${formatDateTime(matched.startsAt)} WIB\nSelesai: ${formatDateTime(matched.endsAt)} WIB\nMesin dari hasil optimasi: ${aiMachine}\n\nJadwal lama tetap dipakai. Jalankan Optimize Schedule kembali.`);
           }
           return [];
         }
@@ -550,7 +550,7 @@ export function useProduction(options: ProductionOptions = {}) {
         const normalizedType = normalizeMaintenanceType(type);
         const itemIds = Array.isArray(itemId) ? itemId : itemId === undefined ? [] : [itemId];
         if (normalizedType === "Corrective Maintenance") {
-          if (itemIds.length !== 1) throw new Error("Hubungan maintenance tidak sesuai\n\nCorrective maintenance harus terhubung ke tepat satu item order. Jalankan optimasi kembali.");
+          if (itemIds.length !== 1) throw new Error("Jadwal perbaikan mesin tidak sesuai\n\nHasil optimasi belum menghubungkan waktu perbaikan ke satu produk dalam order. Jadwal lama tetap dipakai. Jalankan Optimize Schedule kembali.");
           const linkedJob = allJobs.find((job) => itemIdOf(job) === itemIds[0]);
           const previous = linkedJob ? existingMaintenance.find((row) => row.type === "Corrective Maintenance" &&
             row.affectedScheduleId === linkedJob.id && Date.parse(row.endAt) > now) : undefined;
@@ -560,7 +560,7 @@ export function useProduction(options: ProductionOptions = {}) {
             if (previous.machineId !== result.machineId ||
               toJakartaDateTime(previous.startAt) !== toJakartaDateTime(result.startAt) ||
               toJakartaDateTime(previous.endAt) !== toJakartaDateTime(result.endAt))
-              throw new Error("Corrective maintenance sudah berjalan\n\nAI mengubah maintenance yang sudah mulai. Tidak ada jadwal yang diterapkan; jalankan optimasi ulang.");
+              throw new Error("Perbaikan mesin sudah berjalan\n\nHasil optimasi mengubah waktu perbaikan yang sudah mulai. Jadwal lama tetap dipakai. Jalankan Optimize Schedule kembali.");
             return [];
           }
           const orderMatch = /^O-(\d+)$/.exec(itemIds[0]);

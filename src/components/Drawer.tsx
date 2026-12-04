@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from "react";
 import { X } from "lucide-react";
+import { t, useLanguage } from "../i18n";
 
 interface Props {
   open?: boolean;
@@ -22,6 +23,7 @@ export function Drawer({
   widthClassName = "max-w-[640px]",
   headerExtra,
 }: Props) {
+  useLanguage();
   useEffect(() => {
     if (!open) return;
 
@@ -57,18 +59,18 @@ export function Drawer({
       <aside
         role="dialog"
         aria-modal="true"
-        aria-label={ariaLabel ?? title}
+        aria-label={t(ariaLabel ?? title)}
         className={`drawer-panel absolute inset-y-0 right-0 w-full overflow-y-auto overscroll-contain border-l border-slate-200 bg-white ${widthClassName}`}
       >
         <header className="border-b border-slate-200 px-4 py-5 sm:px-5">
           <div className="flex items-start justify-between gap-4">
             <div>
               <h2 className="text-xl font-bold tracking-tight text-slate-900">
-                {title}
+                {t(title)}
               </h2>
 
               {subtitle && (
-                <p className="mt-1 text-xs text-slate-500">{subtitle}</p>
+                <p className="mt-1 text-xs text-slate-500">{t(subtitle)}</p>
               )}
 
               {headerExtra}
@@ -78,7 +80,7 @@ export function Drawer({
               type="button"
               className="rounded-md p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
               onClick={onClose}
-              aria-label="Close drawer"
+              aria-label={t("Close drawer")}
             >
               <X size={20} />
             </button>

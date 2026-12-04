@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { hasToken } from "./api/client";
 import { AppShell } from "./components/AppShell";
 import { DashboardPage } from "./pages/DashboardPage";
@@ -8,7 +8,7 @@ import { SchedulePage } from "./pages/SchedulePage";
 import { MachinesPage } from "./pages/MachinesPage";
 import { MaintenancePage } from "./pages/MaintenancePage";
 import { SetupPage } from "./pages/SetupPage";
-import { HotRunnerPage } from "./pages/HotRunnerPage";
+import { BottlePage } from "./pages/BottlePage";
 import { LoginPage } from "./pages/LoginPage";
 import { UsersPage } from "./pages/UsersPage";
 import { Notification } from "./components/Notification";
@@ -32,7 +32,8 @@ function App() {
               <Route path="/machines" element={<RequireView module="machines"><MachinesPage /></RequireView>} />
               <Route path="/maintenance" element={<RequireView module="maintenance"><MaintenancePage /></RequireView>} />
               <Route path="/setup" element={<RequireView module="setup"><SetupPage /></RequireView>} />
-              <Route path="/hot-runner" element={<RequireView module="hot-runner"><HotRunnerPage /></RequireView>} />
+              <Route path="/bottle/*" element={<RequireView module={["bottle", "hot-runner"]}><BottlePage /></RequireView>} />
+              <Route path="/hot-runner" element={<Navigate to="/bottle/hot-runner" replace />} />
               <Route path="/users" element={<RequireAdmin><UsersPage /></RequireAdmin>} />
             </Route>
           </Routes>

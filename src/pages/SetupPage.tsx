@@ -6,6 +6,7 @@ import { formatDate, toJakartaDateTime, wibInputTime } from "../utils/dateFormat
 import { StatsRow, StatCard } from "../ui/StatCard";
 import * as ui from "../ui/classNames";
 import { setupShift } from "../utils/setupShift";
+import { t, useLanguage } from "../i18n";
 
 interface SetupRow {
   id: number;
@@ -20,6 +21,7 @@ interface SetupRow {
 }
 
 export function SetupPage() {
+  const language = useLanguage();
   const [today, setToday] = useState(setupShift().date);
   const [mode, setMode] = useState<"today" | "custom">("today");
   const [range, setRange] = useState({ start: today, end: today });
@@ -66,43 +68,43 @@ export function SetupPage() {
 
   return (
     <div className={ui.page}>
-      <PageHeader breadcrumb={[]} title="Setup" subtitle="Product changeovers and setup percentages by machine." />
+      <PageHeader breadcrumb={[]} title="Setup" subtitle="See when each machine changes from one product to another." />
 
       <StatsRow>
         <StatCard value={rows.length} label="Total setups" />
         <StatCard value={shiftOneCount} label="Shift 1 setups" />
         <StatCard value={shiftTwoCount} label="Shift 2 setups" />
-        <StatCard value={locationCount} label="Locations" />
+        <StatCard value={locationCount} label="Plants" />
       </StatsRow>
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <span className="inline-flex items-center gap-2 rounded-md bg-brand-50 px-3 py-2 text-xs font-semibold text-brand-600"><CalendarDays size={14} />{dateLabel(start)}{start !== end && ` – ${dateLabel(end)}`}</span>
-        <button type="button" aria-pressed={mode === "today"} className={mode === "today" ? ui.btnPrimary : ui.btnSecondary} onClick={() => { setToday(setupShift().date); setMode("today"); setCustomOpen(false); }}>Today</button>
-        <button type="button" aria-expanded={customOpen} aria-pressed={mode === "custom"} className={mode === "custom" ? ui.btnPrimary : ui.btnSecondary} onClick={() => { setDraft({ start, end }); setCustomOpen(!customOpen); }}>Custom</button>
+        <button type="button" aria-pressed={mode === "today"} className={mode === "today" ? ui.btnPrimary : ui.btnSecondary} onClick={() => { setToday(setupShift().date); setMode("today"); setCustomOpen(false); }}>{t("Today")}</button>
+        <button type="button" aria-expanded={customOpen} aria-pressed={mode === "custom"} className={mode === "custom" ? ui.btnPrimary : ui.btnSecondary} onClick={() => { setDraft({ start, end }); setCustomOpen(!customOpen); }}>{t("Custom")}</button>
       </div>
       {customOpen && (
         <form className={`${ui.card} mb-4 flex flex-wrap items-end gap-3`} onSubmit={(event) => { event.preventDefault(); if (invalidRange) return; setRange(draft); setMode("custom"); setCustomOpen(false); }}>
-          <label className={ui.label}>From<input required type="date" max={draft.end || undefined} className={ui.input} value={draft.start} onChange={(event) => setDraft({ ...draft, start: event.target.value })} /></label>
-          <label className={ui.label}>To<input required type="date" min={draft.start || undefined} className={ui.input} value={draft.end} onChange={(event) => setDraft({ ...draft, end: event.target.value })} /></label>
-          <button type="submit" disabled={invalidRange} className={ui.btnPrimary}>Apply</button>
-          <button type="button" className={ui.btnSecondary} onClick={() => setCustomOpen(false)}>Cancel</button>
-          {invalidRange && <p role="alert" className="w-full text-xs text-red-600">Pilih tanggal akhir yang sama atau setelah tanggal mulai.</p>}
+          <label className={ui.label}>{t("From")}<input required type="date" max={draft.end || undefined} className={ui.input} value={draft.start} onChange={(event) => setDraft({ ...draft, start: event.target.value })} /></label>
+          <label className={ui.label}>{t("To")}<input required type="date" min={draft.start || undefined} className={ui.input} value={draft.end} onChange={(event) => setDraft({ ...draft, end: event.target.value })} /></label>
+          <button type="submit" disabled={invalidRange} className={ui.btnPrimary}>{t("Apply")}</button>
+          <button type="button" className={ui.btnSecondary} onClick={() => setCustomOpen(false)}>{t("Cancel")}</button>
+          {invalidRange && <p role="alert" className="w-full text-xs text-red-600">{t("Pilih tanggal akhir yang sama atau setelah tanggal mulai.")}</p>}
         </form>
       )}
-      {loading ? <div role="status" className={`${ui.card} flex items-center justify-center gap-2 py-12 text-sm text-slate-500`}><LoaderCircle size={16} className="animate-spin" />Loading setup report...</div>
-        : error ? <div role="alert" className={ui.bannerError}>{error} <button className={ui.btnSecondary} onClick={() => setRetry((value) => value + 1)}>Retry</button></div>
-        : rows.length === 0 ? <div className={`${ui.card} py-12 text-center text-sm text-slate-500`}>No setups in this date range.</div>
+      {loading ? <div role="status" className={`${ui.card} flex items-center justify-center gap-2 py-12 text-sm text-slate-500`}><LoaderCircle size={16} className="animate-spin" />{t("Loading setup times...")}</div>
+        : error ? <div role="alert" className={ui.bannerError}>{error} <button className={ui.btnSecondary} onClick={() => setRetry((value) => value + 1)}>{t("Retry")}</button></div>
+        : rows.length === 0 ? <div className={`${ui.card} py-12 text-center text-sm text-slate-500`}>{t("No setups in this date range.")}</div>
         : <div className="space-y-4">{[...groups].sort(([a], [b]) => a.localeCompare(b)).map(([date, locations]) => {
           const setupCount = [...locations.values()].reduce((total, entries) => total + entries.length, 0);
           return <section key={date} className={`${ui.tableCard} isolate`} aria-label={`Setup ${date}`}>
-            <div className="flex items-center justify-between gap-2 border-b border-slate-200 px-4 py-3"><h2 className="text-sm font-semibold text-slate-800">{new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Jakarta", weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date(`${date}T00:00:00+07:00`))}</h2><span className={ui.badgeNeutral}>{setupCount} {setupCount === 1 ? "setup" : "setups"}</span></div>
+            <div className="flex items-center justify-between gap-2 border-b border-slate-200 px-4 py-3"><h2 className="text-sm font-semibold text-slate-800">{new Intl.DateTimeFormat(language, { timeZone: "Asia/Jakarta", weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date(`${date}T00:00:00+07:00`))}</h2><span className={ui.badgeNeutral}>{setupCount} {setupCount === 1 ? "setup" : "setups"}</span></div>
             <div className="divide-y divide-slate-200">{[...locations].sort(([, a], [, b]) => (a[0]?.location || "").localeCompare(b[0]?.location || "")).map(([locationKey, entries]) => {
               entries.sort((a, b) => new Date(a.startAt).getTime() - new Date(b.startAt).getTime());
-              const location = entries[0]?.location || "Location unavailable";
+              const location = entries[0]?.location || t("Plant unavailable");
               return <div key={locationKey}>
                 <div className="flex items-center justify-between gap-2 bg-slate-50/70 px-4 py-2.5"><h3 className="text-xs font-semibold text-slate-700">{location}</h3><span className="text-xs text-slate-500">{entries.length} {entries.length === 1 ? "setup" : "setups"}</span></div>
                 <div className="overflow-x-auto"><table className={`${ui.table} min-w-[680px]`}>
-              <thead><tr>{["Shift", "Time (WIB)", "Machine code", "Before", "After", "Percentage"].map((label) => <th key={label} scope="col" className={`${ui.th} ${label === "Percentage" ? "text-right" : label === "Shift" ? "!text-center" : ""}`}>{label}</th>)}</tr></thead>
+              <thead><tr>{["Shift", "Time (WIB)", "Machine code", "Before", "After", "Percentage"].map((label) => <th key={label} scope="col" className={`${ui.th} ${label === "Percentage" ? "text-right" : label === "Shift" ? "!text-center" : ""}`}>{t(label)}</th>)}</tr></thead>
               {[1, 2].map((shift) => {
                 const shiftEntries = entries.filter(row => setupShift(row.startAt).shift === shift);
                 const known = shiftEntries.flatMap(row => row.setupPercentage && /^\d+(\.\d+)?%$/.test(row.setupPercentage) ? [Number(row.setupPercentage.slice(0, -1))] : []);

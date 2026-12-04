@@ -14,6 +14,7 @@ import { DataTable } from "../ui/DataTable";
 import { CreatableSelect, MultiSelect, Select } from "../ui/Select";
 import { StatsRow, StatCard } from "../ui/StatCard";
 import * as ui from "../ui/classNames";
+import { t, useLanguage } from "../i18n";
 
 interface MaintenanceReason {
   id: number;
@@ -112,22 +113,23 @@ function MaintenanceScheduleDrawer({
   onTypeChange,
   onReasonChange,
 }: DrawerProps) {
+  useLanguage();
   return (
     <Drawer
       open={open}
-      title={editingMaintenance ? "Update Schedule" : "Add Schedule"}
-      subtitle="Block machine time for planned work. Unplanned downtime is recorded automatically from Schedule."
+      title={t(editingMaintenance ? "Update Schedule" : "Add Schedule")}
+      subtitle={t("Set aside time when a machine cannot run. Unexpected stops are recorded from Schedule.")}
       onClose={onClose}
-      ariaLabel="Maintenance schedule"
+      ariaLabel={t("Maintenance schedule")}
     >
           <div className="flex justify-start">
             <div className={ui.segmentedWrap}>
-              <button type="button" onClick={() => onScheduleTypeChange("one-time")} className={`${scheduleTypeButtonClass} ${mwScheduleType === "one-time" ? ui.segmentedBtnActive : ui.segmentedBtn}`}>One time</button>
-              <button type="button" onClick={() => onScheduleTypeChange("recurring")} className={`${scheduleTypeButtonClass} ${mwScheduleType === "recurring" ? ui.segmentedBtnActive : ui.segmentedBtn}`}>Recurring</button>
+              <button type="button" onClick={() => onScheduleTypeChange("one-time")} className={`${scheduleTypeButtonClass} ${mwScheduleType === "one-time" ? ui.segmentedBtnActive : ui.segmentedBtn}`}>{t("One time")}</button>
+              <button type="button" onClick={() => onScheduleTypeChange("recurring")} className={`${scheduleTypeButtonClass} ${mwScheduleType === "recurring" ? ui.segmentedBtnActive : ui.segmentedBtn}`}>{t("Recurring")}</button>
             </div>
           </div>
 
-          <label className={ui.label}>Machine
+          <label className={ui.label}>{t("Machine")}
             {editingMaintenance ? (
               <Select value={mwMachineIds[0] ?? ""} onChange={(value) => onMachineChange([value])} options={machineOptions.map((machine) => ({ value: machine.id, label: `${machine.lineCode} — ${machine.name} ${machine.machineType}` }))} />
             ) : (
@@ -136,47 +138,47 @@ function MaintenanceScheduleDrawer({
           </label>
 
           <div className="grid gap-4 md:grid-cols-2">
-            <label className={ui.label}>Type
+            <label className={ui.label}>{t("Type")}
               <Select
                 value={mwType}
                 onChange={(value) => onTypeChange(value as MaintenanceType)}
                 options={[
-                  { value: MaintenanceType.Preventive, label: "Preventive Maintenance" },
-                  { value: MaintenanceType.Corrective, label: "Corrective Maintenance" },
-                  { value: MaintenanceType.Trial, label: "Trial" },
+                  { value: MaintenanceType.Preventive, label: t("Preventive Maintenance") },
+                  { value: MaintenanceType.Corrective, label: t("Corrective Maintenance") },
+                  { value: MaintenanceType.Trial, label: t("Trial") },
                 ]}
               />
             </label>
-            <label className={ui.label}>Reason
+            <label className={ui.label}>{t("Reason")}
               <CreatableSelect value={mwReason} onChange={onReasonChange} options={visibleReasons.map((item) => item.reason)} />
             </label>
           </div>
 
-          <div className={ui.label}>Duration
+          <div className={ui.label}>{t("Duration")}
             <div className="grid grid-cols-2 gap-2">
-              <input className={ui.input} type="number" min="1" step="1" value={mwDuration} onChange={(event) => onDurationChange(Number(event.target.value))} />
-              <Select value={mwDurationUnit} onChange={(value) => onDurationUnitChange(value as DurationUnit)} options={[{ value: "hours", label: "Hours" }, { value: "days", label: "Days" }]} />
+              <input className={ui.input} type="number" min="1" step="1" value={mwDuration} onChange={(event) => onDurationChange(Number(event.target.value))} placeholder={t("e.g. 2")} />
+              <Select value={mwDurationUnit} onChange={(value) => onDurationUnitChange(value as DurationUnit)} options={[{ value: "hours", label: t("Hours") }, { value: "days", label: t("Days") }]} />
             </div>
-            <span className="font-normal text-slate-400">End is calculated from start + duration.</span>
+            <span className="font-normal text-slate-400">{t("End is calculated from start + duration.")}</span>
           </div>
 
           {mwScheduleType === "recurring" ? (
             <>
               <div className="grid gap-4 md:grid-cols-2">
-                <label className={ui.label}>At
+                <label className={ui.label}>{t("At")}
                   <input className={ui.input} type="time" value={mwAt} onChange={(event) => onAtChange(event.target.value)} />
                 </label>
-                <label className={ui.label}>Repeats
-                  <Select value={mwRepeats} onChange={(value) => onRepeatsChange(value as RepeatType)} options={[{ value: "weekly", label: "Weekly" }, { value: "monthly", label: "Monthly" }]} />
+                <label className={ui.label}>{t("Repeats")}
+                  <Select value={mwRepeats} onChange={(value) => onRepeatsChange(value as RepeatType)} options={[{ value: "weekly", label: t("Weekly") }, { value: "monthly", label: t("Monthly") }]} />
                 </label>
               </div>
               <div className="grid gap-4 md:grid-cols-2">
-                <label className={ui.label}>Starts on
+                <label className={ui.label}>{t("Starts on")}
                   <input className={ui.input} type="date" value={mwStartsOn} onChange={(event) => onStartsOnChange(event.target.value)} />
                 </label>
-                <div className={ui.label}>On
+                <div className={ui.label}>{t("On")}
                   {mwRepeats === "monthly" ? (
-                    <input className={ui.input} type="number" min="1" max="28" step="1" inputMode="numeric" value={mwDay} onChange={(event) => onDayChange(Number(event.target.value))} />
+                    <input className={ui.input} type="number" min="1" max="28" step="1" inputMode="numeric" value={mwDay} onChange={(event) => onDayChange(Number(event.target.value))} placeholder={t("e.g. 15")} />
                   ) : (
                     <div className="flex min-h-8 flex-wrap items-center gap-1">
                       {WEEKDAYS.map((day) => <button key={day.value} type="button" aria-pressed={mwWeekdays.includes(day.value)} onClick={() => onWeekdayToggle(day.value)} className={`h-7 min-w-7 rounded-full px-2 text-xs font-semibold transition ${mwWeekdays.includes(day.value) ? "bg-brand-600 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}>{day.label}</button>)}
@@ -187,10 +189,10 @@ function MaintenanceScheduleDrawer({
             </>
           ) : (
             <div className="grid gap-4 md:grid-cols-2">
-              <label className={ui.label}>Starts on
+              <label className={ui.label}>{t("Starts on")}
                 <input className={ui.input} type="date" value={mwStartsOn} onChange={(event) => onStartsOnChange(event.target.value)} />
               </label>
-              <label className={ui.label}>At
+              <label className={ui.label}>{t("At")}
                 <input className={ui.input} type="time" value={mwAt} onChange={(event) => onAtChange(event.target.value)} />
               </label>
             </div>
@@ -199,14 +201,15 @@ function MaintenanceScheduleDrawer({
           {mwError && <div className={ui.bannerError}>{mwError}</div>}
 
           <div className="flex justify-end gap-2">
-            <button type="button" className={ui.btnSecondary} onClick={onClose}>Back</button>
-            <button type="button" className={ui.btnPrimary} onClick={onSave}>{editingMaintenance ? "Update Schedule" : "Add Schedule"}</button>
+            <button type="button" className={ui.btnSecondary} onClick={onClose}>{t("Back")}</button>
+            <button type="button" className={ui.btnPrimary} onClick={onSave}>{t(editingMaintenance ? "Update Schedule" : "Add Schedule")}</button>
           </div>
     </Drawer>
   );
 }
 
 export function MaintenancePage() {
+  const language = useLanguage();
   const { create: canCreate, update: canUpdate, delete: canDelete } = useModulePermissions("maintenance");
   const [maintenancePage, setMaintenancePage] = useState(1);
   const [maintenanceSearch, setMaintenanceSearch] = useState("");
@@ -387,7 +390,7 @@ export function MaintenancePage() {
       <PageHeader
         breadcrumb={[]}
         title="Maintenance"
-        subtitle="Manage preventive, corrective, and trial maintenance for each machine."
+        subtitle="See and plan times when machines cannot run production."
         actions={canCreate ? (
           <>
             <input ref={importInput} className="hidden" type="file" accept=".xlsx" onChange={async (event) => {
@@ -408,21 +411,21 @@ export function MaintenancePage() {
               event.target.value = "";
             }} />
             <button className={ui.btnSecondary} type="button" onClick={() => importInput.current?.click()}><Upload size={15} /><span className="sm:hidden">Import</span><span className="hidden sm:inline">Import xlsx</span></button>
-            <a className={ui.btnSecondary} href="/maintenance-schedule-template.xlsx" download><Download size={15} /><span className="sm:hidden">Template</span><span className="hidden sm:inline">Download Format</span></a>
-            <button className={ui.btnPrimary} type="button" onClick={openAddDrawer}><Plus size={15} /> Add Schedule</button>
+            <a className={ui.btnSecondary} href="/maintenance-schedule-template.xlsx" download><Download size={15} /><span className="sm:hidden">Template</span><span className="hidden sm:inline">{t("Download Format")}</span></a>
+            <button className={ui.btnPrimary} type="button" onClick={openAddDrawer}><Plus size={15} /> {t("Add Schedule")}</button>
           </>
         ) : undefined}
       />
 
       <StatsRow>
-        <StatCard value={maintenanceSummary.totalWindows} label="Maintenance windows" />
+        <StatCard value={maintenanceSummary.totalWindows} label="Maintenance schedules" />
         <StatCard value={maintenanceSummary.recurring} label="Recurring" />
         <StatCard value={maintenanceSummary.oneTime} label="One time" />
         <StatCard value={maintenanceSummary.machines} label="Machines" />
       </StatsRow>
 
       <div className={ui.filtersRow}>
-        <input className={ui.searchInput} placeholder="Search machine, type or reason..." value={maintenanceSearch} onChange={(event) => { setMaintenanceSearch(event.target.value); setMaintenancePage(1); }} />
+        <input className={ui.searchInput} placeholder={t("Search machine, type or reason...")} value={maintenanceSearch} onChange={(event) => { setMaintenanceSearch(event.target.value); setMaintenancePage(1); }} />
         <Select
           value={maintenanceMachineFilter}
           onChange={(value) => { setMaintenanceMachineFilter(value); setMaintenancePage(1); }}
@@ -447,20 +450,20 @@ export function MaintenancePage() {
           buttonClassName={ui.filterSelectButton}
           options={[{ value: "All", label: "All patterns" }, { value: "One Time", label: "One time" }, { value: "Recurring", label: "Recurring" }]}
         />
-        <span className={ui.filterSummary}>{maintenanceWindows.length} of {maintenancePagination.totalItems} shown</span>
+        <span className={ui.filterSummary}>{maintenanceWindows.length} {t("of")} {maintenancePagination.totalItems.toLocaleString(language)} {t("shown")}</span>
       </div>
 
       <DataTable
         rows={maintenanceWindows}
         rowKey={(window) => window.id}
-        emptyText="No maintenance windows logged."
+        emptyText="No maintenance scheduled."
         columns={[
           { key: "machine", header: "Machine code", cell: (window) => machineLabel(window.machineId) },
-          { key: "type", header: "Type", cell: (window) => <span className={ui.badgeNeutral}>{window.type.replace(" Maintenance", "")}</span> },
-          { key: "pattern", header: "Pattern", cell: (window) => window.scheduleType === "Recurring" ? `Every ${window.repeatType === "Monthly" ? `month, day ${window.repeatValue}` : `week, ${window.repeatValue}`} · ${wibInputTime(window.startAt)}-${wibInputTime(window.endAt)}` : "One time" },
-          { key: "next", header: "Next", cell: (window) => formatDate(window.startAt) },
+          { key: "type", header: "Type", cell: (window) => <span className={ui.badgeNeutral}>{t(window.type.replace(" Maintenance", ""))}</span> },
+          { key: "pattern", header: "Repeats", cell: (window) => window.scheduleType === "Recurring" ? language === "id-ID" ? `Setiap ${window.repeatType === "Monthly" ? `bulan, tanggal ${window.repeatValue}` : `minggu, ${window.repeatValue}`} · ${wibInputTime(window.startAt)}-${wibInputTime(window.endAt)}` : `Every ${window.repeatType === "Monthly" ? `month, day ${window.repeatValue}` : `week, ${window.repeatValue}`} · ${wibInputTime(window.startAt)}-${wibInputTime(window.endAt)}` : t("One time") },
+          { key: "next", header: "Date", cell: (window) => formatDate(window.startAt) },
           { key: "reason", header: "Reason", cell: (window) => window.reason ?? "—" },
-          ...(canUpdate || canDelete ? [{ key: "actions", header: "", className: "text-right whitespace-nowrap", cell: (window: MaintenanceWindow) => isMaintenanceInProgress(window) ? null : <>{canUpdate && <button className={`${ui.btnLink} disabled:cursor-not-allowed disabled:opacity-40`} disabled={!canEditMaintenance(window)} title={!canEditMaintenance(window) ? "Jadwal sekali jalan yang sudah lewat tidak dapat diedit" : undefined} onClick={() => openEditMaintenance(window)}>Edit</button>}{canDelete && <button className={ui.btnLinkDanger} onClick={() => removeMaintenanceWindow(window.id)}>Remove</button>}</> }] : []),
+          ...(canUpdate || canDelete ? [{ key: "actions", header: "", className: "text-right whitespace-nowrap", cell: (window: MaintenanceWindow) => isMaintenanceInProgress(window) ? null : <>{canUpdate && <button className={`${ui.btnLink} disabled:cursor-not-allowed disabled:opacity-40`} disabled={!canEditMaintenance(window)} title={!canEditMaintenance(window) ? t("Jadwal sekali jalan yang sudah lewat tidak dapat diedit") : undefined} onClick={() => openEditMaintenance(window)}>{t("Edit")}</button>}{canDelete && <button className={ui.btnLinkDanger} onClick={() => removeMaintenanceWindow(window.id)}>{t("Remove")}</button>}</> }] : []),
         ]}
         pagination={{ ...maintenancePagination, onPageChange: setMaintenancePage, label: "Maintenance" }}
         isLoading={isLoading}

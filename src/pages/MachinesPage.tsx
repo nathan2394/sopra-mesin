@@ -11,8 +11,10 @@ import { Select } from "../ui/Select";
 import { DataTable } from "../ui/DataTable";
 import * as ui from "../ui/classNames";
 import type { Machine, MachineDraft, WarehouseOption } from "../types";
+import { getLanguage, t, useLanguage } from "../i18n";
 
 export function MachinesPage() {
+  useLanguage();
   const { create: canCreate, update: canUpdate, delete: canDelete } = useModulePermissions("machines");
   const [machinePage, setMachinePage] = useState(1);
   const [pageSize, setPageSize] = useState(15);
@@ -72,8 +74,8 @@ export function MachinesPage() {
       <PageHeader
         breadcrumb={[]}
         title="Machines"
-        subtitle="Manage production machines, availability, types, and assigned schedules."
-        actions={canCreate ? <button className={ui.btnPrimary} onClick={() => { setEditing(null); setFormOpen(true); }}><Plus size={15} /> New machine</button> : undefined}
+        subtitle="See which machines are available and what work is planned for them."
+        actions={canCreate ? <button className={ui.btnPrimary} onClick={() => { setEditing(null); setFormOpen(true); }}><Plus size={15} /> {t("New machine")}</button> : undefined}
       />
 
       <StatsRow>
@@ -84,7 +86,7 @@ export function MachinesPage() {
       </StatsRow>
 
       <div className={ui.filtersRow}>
-        <input className={ui.searchInput} placeholder="Search machine code, name or type..." value={machineSearch} onChange={(event) => { setMachineSearch(event.target.value); setMachinePage(1); }} />
+        <input className={ui.searchInput} placeholder={t("Search machine code, name or type...")} value={machineSearch} onChange={(event) => { setMachineSearch(event.target.value); setMachinePage(1); }} />
         <Select
           value={machineTypeFilter}
           onChange={(value) => { setMachineTypeFilter(value); setMachinePage(1); }}
@@ -97,7 +99,7 @@ export function MachinesPage() {
           buttonClassName={ui.filterSelectButton}
           options={[{ value: "All", label: "All statuses" }, { value: "Active", label: "Active" }, { value: "Inactive", label: "Inactive" }]}
         />
-        <span className={ui.filterSummary}>{machines.length} of {machinePagination.totalItems} shown</span>
+        <span className={ui.filterSummary}>{machines.length} {t("of")} {machinePagination.totalItems.toLocaleString(getLanguage())} {t("shown")}</span>
       </div>
 
       <DataTable
@@ -107,19 +109,19 @@ export function MachinesPage() {
           { key: "line", header: "Machine code", cell: (machine) => machine.lineCode },
           { key: "name", header: "Name", cell: (machine) => machine.name },
           { key: "type", header: "Type", cell: (machine) => <span className={ui.badgeNeutral}>{machine.machineType}</span> },
-          { key: "warehouse", header: "Warehouse", cell: (machine) => warehouseNames.get(machine.warehouseCode) ?? "—" },
+          { key: "warehouse", header: "Plant", cell: (machine) => warehouseNames.get(machine.warehouseCode) ?? "—" },
           { key: "cavity", align: "right", header: "Cavity", cell: (machine) => machine.cavity ?? "—" },
-          { key: "status", header: "Status", cell: (machine) => <span className={machine.isActive ? ui.statusFulfilled : ui.statusCancelled}>{machine.isActive ? "Active" : "Inactive"}</span> },
+          { key: "status", header: "Status", cell: (machine) => <span className={machine.isActive ? ui.statusFulfilled : ui.statusCancelled}>{t(machine.isActive ? "Active" : "Inactive")}</span> },
           { key: "jobs", align: "right", header: "Scheduled jobs", cell: (machine) => jobsByMachine.get(machine.id) ?? 0 },
           ...(canUpdate || canDelete ? [{
             key: "actions",
             header: "",
             className: "text-right whitespace-nowrap",
             cell: (machine: Machine) => <>
-              {canUpdate && <button type="button" className={ui.btnLink} onClick={() => { setEditing(machine); setFormOpen(true); }}>Edit</button>}
+              {canUpdate && <button type="button" className={ui.btnLink} onClick={() => { setEditing(machine); setFormOpen(true); }}>{t("Edit")}</button>}
               {canDelete && !machine.hasSchedule && <button type="button" className={ui.btnLinkDanger} onClick={() => {
-                if (window.confirm(`Delete machine ${machine.lineCode}?`)) void removeMachine(machine.id);
-              }}>Delete</button>}
+                if (window.confirm(getLanguage() === "id-ID" ? `Hapus mesin ${machine.lineCode}?` : `Delete machine ${machine.lineCode}?`)) void removeMachine(machine.id);
+              }}>{t("Delete")}</button>}
             </>,
           }] : []),
         ]}

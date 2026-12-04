@@ -1,11 +1,13 @@
-const dateOnly = new Intl.DateTimeFormat("en-US", {
+import { getLanguage } from "../i18n";
+
+const dateOptions: Intl.DateTimeFormatOptions = {
   timeZone: "Asia/Jakarta",
   month: "short",
   day: "numeric",
   year: "numeric",
-});
+};
 
-const dateTime = new Intl.DateTimeFormat("en-US", {
+const dateTimeOptions: Intl.DateTimeFormatOptions = {
   timeZone: "Asia/Jakarta",
   month: "short",
   day: "numeric",
@@ -13,38 +15,50 @@ const dateTime = new Intl.DateTimeFormat("en-US", {
   hour: "2-digit",
   minute: "2-digit",
   hour12: false,
-});
+};
 
-const monthDay = new Intl.DateTimeFormat("en-US", {
+const monthDayOptions: Intl.DateTimeFormatOptions = {
   timeZone: "Asia/Jakarta",
   month: "short",
   day: "numeric",
-});
+};
 
-const scheduleDateTime = new Intl.DateTimeFormat("en-US", {
+const scheduleDateTimeOptions: Intl.DateTimeFormatOptions = {
   timeZone: "Asia/Jakarta",
   month: "short",
   day: "2-digit",
   hour: "2-digit",
   minute: "2-digit",
   hour12: false,
-});
+};
+
+const formats = Object.fromEntries((["id-ID", "en-US"] as const).map((locale) => [locale, {
+  dateOnly: new Intl.DateTimeFormat(locale, dateOptions),
+  dateTime: new Intl.DateTimeFormat(locale, dateTimeOptions),
+  monthDay: new Intl.DateTimeFormat(locale, monthDayOptions),
+  scheduleDateTime: new Intl.DateTimeFormat(locale, scheduleDateTimeOptions),
+}])) as Record<"id-ID" | "en-US", {
+  dateOnly: Intl.DateTimeFormat;
+  dateTime: Intl.DateTimeFormat;
+  monthDay: Intl.DateTimeFormat;
+  scheduleDateTime: Intl.DateTimeFormat;
+}>;
 
 export function formatDate(value: string | number | Date): string {
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? "-" : dateOnly.format(date);
+  return Number.isNaN(date.getTime()) ? "-" : formats[getLanguage()].dateOnly.format(date);
 }
 
 export function formatDateTime(value: string | number | Date): string {
-  return dateTime.format(new Date(value));
+  return formats[getLanguage()].dateTime.format(new Date(value));
 }
 
 export function formatMonthDay(value: string | number | Date): string {
-  return monthDay.format(new Date(value));
+  return formats[getLanguage()].monthDay.format(new Date(value));
 }
 
 export function formatScheduleDateTime(value: string | number | Date): string {
-  return scheduleDateTime.format(new Date(value));
+  return formats[getLanguage()].scheduleDateTime.format(new Date(value));
 }
 
 export function toJakartaDateTime(value: string | number | Date): string {

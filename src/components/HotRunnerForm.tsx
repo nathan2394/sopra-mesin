@@ -4,6 +4,7 @@ import type { HotRunner, HotRunnerDraft, WarehouseOption } from "../types";
 import { Select } from "../ui/Select";
 import * as ui from "../ui/classNames";
 import { Drawer } from "./Drawer";
+import { t, useLanguage } from "../i18n";
 
 interface Props {
   initial?: HotRunner | null;
@@ -18,6 +19,7 @@ const emptyDraft = (): HotRunnerDraft => ({
   warehouseCode: "WH01-2",
   cavity: 2,
   stock: 0,
+  damagedQty: 0,
 });
 
 const toDraft = (hotRunner: HotRunner): HotRunnerDraft => ({
@@ -25,9 +27,11 @@ const toDraft = (hotRunner: HotRunner): HotRunnerDraft => ({
   warehouseCode: hotRunner.warehouseCode,
   cavity: hotRunner.cavity,
   stock: hotRunner.stock,
+  damagedQty: hotRunner.damagedQty,
 });
 
 export function HotRunnerForm({ initial, machineOptions, warehouseOptions, onSave, onCancel }: Props) {
+  useLanguage();
   const [draft, setDraft] = useState<HotRunnerDraft>(initial ? toDraft(initial) : emptyDraft());
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -40,8 +44,8 @@ export function HotRunnerForm({ initial, machineOptions, warehouseOptions, onSav
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
 
-    if (!draft.machine.trim() || draft.cavity < 1 || draft.stock < 0) {
-      setError("Isi machine, cavity minimal 1, dan stock minimal 0 sebelum menyimpan.");
+    if (!draft.machine.trim() || draft.cavity < 1 || draft.stock < 0 || draft.damagedQty < 0 || draft.damagedQty > draft.stock) {
+      setError("Isi machine, cavity minimal 1, dan stock minimal 0. Damaged tidak boleh melebihi stock.");
       return;
     }
 
@@ -65,7 +69,7 @@ export function HotRunnerForm({ initial, machineOptions, warehouseOptions, onSav
       <form className="space-y-5" onSubmit={handleSubmit}>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <label className={ui.label}>
-            Machine
+            {t("Machine")}
             <input
               required
               list="hot-runner-machines"
@@ -80,7 +84,7 @@ export function HotRunnerForm({ initial, machineOptions, warehouseOptions, onSav
           </label>
 
           <label className={ui.label}>
-            Location
+            {t("Plant")}
             <Select
               value={draft.warehouseCode}
               onChange={(warehouseCode) => setDraft({ ...draft, warehouseCode })}
@@ -92,28 +96,44 @@ export function HotRunnerForm({ initial, machineOptions, warehouseOptions, onSav
           </label>
 
           <label className={ui.label}>
-            Cavity
+            {t("Cavity")}
             <input
               required
               min={1}
               step={1}
               type="number"
               className={ui.input}
+              placeholder={t("e.g. 4")}
               value={draft.cavity}
               onChange={(event) => setDraft({ ...draft, cavity: Number(event.target.value) })}
             />
           </label>
 
           <label className={ui.label}>
-            Stock
+            {t("Stock")}
             <input
               required
               min={0}
               step={1}
               type="number"
               className={ui.input}
+              placeholder={t("e.g. 10")}
               value={draft.stock}
               onChange={(event) => setDraft({ ...draft, stock: Number(event.target.value) })}
+            />
+          </label>
+          <label className={ui.label}>
+            {t("Damaged")}
+            <input
+              required
+              min={0}
+              max={draft.stock}
+              step={1}
+              type="number"
+              className={ui.input}
+              placeholder={t("e.g. 0")}
+              value={draft.damagedQty}
+              onChange={(event) => setDraft({ ...draft, damagedQty: Number(event.target.value) })}
             />
           </label>
         </div>
@@ -122,10 +142,10 @@ export function HotRunnerForm({ initial, machineOptions, warehouseOptions, onSav
 
         <div className="flex justify-end gap-2.5">
           <button type="button" className={ui.btnSecondary} onClick={onCancel}>
-            Cancel
+            {t("Cancel")}
           </button>
           <button type="submit" className={ui.btnPrimary} disabled={saving}>
-            {saving ? "Saving..." : initial ? "Save changes" : "Add hot runner"}
+            {t(saving ? "Saving..." : initial ? "Save changes" : "Add hot runner")}
           </button>
         </div>
       </form>

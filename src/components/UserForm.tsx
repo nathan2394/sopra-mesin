@@ -3,6 +3,7 @@ import { Drawer } from "./Drawer";
 import { Select } from "../ui/Select";
 import * as ui from "../ui/classNames";
 import type { AdminRole, AdminUser } from "../auth/permissions";
+import { t, useLanguage } from "../i18n";
 
 export interface UserDraft {
   username: string;
@@ -21,6 +22,7 @@ interface Props {
 }
 
 export function UserForm({ initial, roles, selfUsername, onSave, onCancel }: Props) {
+  useLanguage();
   const editing = Boolean(initial);
   const isSelf = editing && initial?.username === selfUsername;
   const assignable = roles.filter((role) => role.name.toLowerCase() !== "scheduler");
@@ -54,37 +56,37 @@ export function UserForm({ initial, roles, selfUsername, onSave, onCancel }: Pro
   };
 
   return (
-    <Drawer title={editing ? "Edit user" : "New user"} subtitle={editing ? initial?.username : undefined} onClose={onCancel} ariaLabel="User">
+    <Drawer title={t(editing ? "Edit user" : "New user")} subtitle={editing ? initial?.username : undefined} onClose={onCancel} ariaLabel={t("User")}>
       {!editing && (
         <label className={ui.label}>
-          Username
-          <input className={ui.input} maxLength={50} autoComplete="off" value={draft.username} onChange={(event) => setDraft({ ...draft, username: event.target.value })} />
+          {t("Username")}
+          <input className={ui.input} maxLength={50} autoComplete="off" value={draft.username} onChange={(event) => setDraft({ ...draft, username: event.target.value })} placeholder="e.g. prod01" />
         </label>
       )}
 
       <label className={ui.label}>
-        Email
-        <input className={ui.input} type="email" maxLength={150} autoComplete="off" value={draft.email} onChange={(event) => setDraft({ ...draft, email: event.target.value })} />
+        {t("Email")}
+        <input className={ui.input} type="email" maxLength={150} autoComplete="off" value={draft.email} onChange={(event) => setDraft({ ...draft, email: event.target.value })} placeholder="e.g. prod01@solusi-pack.com" />
       </label>
 
       <div className={ui.label}>
-        Role
+        {t("Role")}
         <Select
           value={draft.role}
           onChange={(role) => setDraft({ ...draft, role })}
           options={assignable.map((role) => ({ value: role.name, label: role.name }))}
-          placeholder="Select a role"
+          placeholder={t("Select a role")}
           disabled={isSelf}
         />
       </div>
 
       {!editing && (
         <label className={ui.label}>
-          Initial password
-          <input className={ui.input} type={showPassword ? "text" : "password"} minLength={15} maxLength={128} autoComplete="new-password" value={draft.password} onChange={(event) => setDraft({ ...draft, password: event.target.value })} />
+          {t("Initial password")}
+          <input className={ui.input} type={showPassword ? "text" : "password"} minLength={15} maxLength={128} autoComplete="new-password" value={draft.password} onChange={(event) => setDraft({ ...draft, password: event.target.value })} placeholder={t("At least 15 characters")} />
           <span className="mt-1 flex items-center gap-2 text-2xs font-normal text-slate-500">
             <input type="checkbox" className="h-3.5 w-3.5 accent-brand-600" checked={showPassword} onChange={(event) => setShowPassword(event.target.checked)} />
-            Show password
+            {t("Show password")}
           </span>
         </label>
       )}
@@ -93,18 +95,18 @@ export function UserForm({ initial, roles, selfUsername, onSave, onCancel }: Pro
         <label className={ui.label}>
           <span className="flex items-center gap-2 text-sm text-slate-800">
             <input type="checkbox" className="h-4 w-4 accent-brand-600" checked={draft.isActive} disabled={isSelf} onChange={(event) => setDraft({ ...draft, isActive: event.target.checked })} />
-            Active
+            {t("Active")}
           </span>
         </label>
       )}
 
-      {isSelf && <p className="text-xs text-slate-500">You cannot change your own role or deactivate your own account.</p>}
+      {isSelf && <p className="text-xs text-slate-500">{t("You cannot change your own role or deactivate your own account.")}</p>}
       {error && <div role="alert" className={ui.bannerError}>{error}</div>}
 
       <div className="mt-2 flex justify-end gap-2.5">
-        <button type="button" className={ui.btnSecondary} onClick={onCancel}>Cancel</button>
+        <button type="button" className={ui.btnSecondary} onClick={onCancel}>{t("Cancel")}</button>
         <button type="button" className={ui.btnPrimary} disabled={saving} onClick={() => void submit()}>
-          {saving ? "Saving..." : editing ? "Save changes" : "Create user"}
+          {t(saving ? "Saving..." : editing ? "Save changes" : "Create user")}
         </button>
       </div>
     </Drawer>
@@ -118,6 +120,7 @@ interface ResetProps {
 }
 
 export function ResetPasswordDrawer({ user, onSave, onCancel }: ResetProps) {
+  useLanguage();
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
@@ -138,22 +141,22 @@ export function ResetPasswordDrawer({ user, onSave, onCancel }: ResetProps) {
   };
 
   return (
-    <Drawer title="Reset password" subtitle={user.username} onClose={onCancel} ariaLabel="Reset password">
+    <Drawer title={t("Reset password")} subtitle={user.username} onClose={onCancel} ariaLabel={t("Reset password")}>
       <p className="text-xs leading-5 text-slate-500">
-        Set a new password for this account. Every session the user has open is signed out, and they must use the new password next time.
+        {t("Set a new password for this account. Every session the user has open is signed out, and they must use the new password next time.")}
       </p>
       <label className={ui.label}>
-        New password
-        <input className={ui.input} type={showPassword ? "text" : "password"} minLength={15} maxLength={128} autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} />
+        {t("New password")}
+        <input className={ui.input} type={showPassword ? "text" : "password"} minLength={15} maxLength={128} autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder={t("At least 15 characters")} />
         <span className="mt-1 flex items-center gap-2 text-2xs font-normal text-slate-500">
           <input type="checkbox" className="h-3.5 w-3.5 accent-brand-600" checked={showPassword} onChange={(event) => setShowPassword(event.target.checked)} />
-          Show password
+          {t("Show password")}
         </span>
       </label>
       {error && <div role="alert" className={ui.bannerError}>{error}</div>}
       <div className="mt-2 flex justify-end gap-2.5">
-        <button type="button" className={ui.btnSecondary} onClick={onCancel}>Cancel</button>
-        <button type="button" className={ui.btnPrimary} disabled={saving} onClick={() => void submit()}>{saving ? "Saving..." : "Reset password"}</button>
+        <button type="button" className={ui.btnSecondary} onClick={onCancel}>{t("Cancel")}</button>
+        <button type="button" className={ui.btnPrimary} disabled={saving} onClick={() => void submit()}>{t(saving ? "Saving..." : "Reset password")}</button>
       </div>
     </Drawer>
   );

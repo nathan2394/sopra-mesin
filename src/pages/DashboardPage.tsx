@@ -12,6 +12,7 @@ import { formatDate, formatDateTime, wibInputDate } from "../utils/dateFormat";
 import { DataTable } from "../ui/DataTable";
 import { StatsRow, StatCard } from "../ui/StatCard";
 import * as ui from "../ui/classNames";
+import { formatNumber, t, useLanguage } from "../i18n";
 
 interface AttentionRow {
   id: string;
@@ -22,6 +23,7 @@ interface AttentionRow {
 }
 
 export function DashboardPage() {
+  useLanguage();
   const { canViewPath } = usePermissions();
   const { orders } = useOrders();
   const { machines, maintenanceWindows, scheduleJobs } = useProduction({
@@ -113,28 +115,28 @@ export function DashboardPage() {
   const attentionRows = useMemo<AttentionRow[]>(() => [
     ...jobsPending.map((job) => ({
       id: `pending-${job.id}`,
-      type: "Production pending",
+      type: "Production paused",
       detail: `${machines.find((machine) => machine.id === job.machineId)?.lineCode ?? "Machine"} · ${job.productName}`,
-      note: job.blockingMaintenanceReason ?? "Corrective maintenance",
+      note: job.blockingMaintenanceReason ?? "Machine repair",
       to: "/schedule",
     })),
     ...criticalHotRunners.map((row) => ({
       id: `hot-runner-${row.id}`,
-      type: "Hot runner unavailable",
+      type: "No hot runner available",
       detail: `${row.location} · ${row.machine} · cavity ${row.cavity}`,
       note: `${row.available} available`,
       to: "/hot-runner",
     })),
     ...overdueOrders.map((order) => ({
       id: `overdue-${order.id}`,
-      type: "Overdue order",
+      type: "Order past due",
       detail: `${order.orderNo} · ${order.customerName || "No customer"}`,
       note: formatDate(order.deliveryDate),
       to: "/orders",
     })),
     ...unscheduledItems.map(({ order, item }) => ({
       id: `unscheduled-${item.id}`,
-      type: "Unscheduled order",
+      type: "Order without a schedule",
       detail: `${order.orderNo} · ${item.description}`,
       note: "No production schedule",
       to: "/orders",
@@ -155,24 +157,24 @@ export function DashboardPage() {
       <PageHeader
         breadcrumb={[]}
         title="Dashboard"
-        subtitle="Live production status, operational risks, and upcoming deliveries."
+        subtitle="See what is running, what needs attention, and what is due next."
       />
 
       <StatsRow>
         <StatCard value={openOrders.length} label="Open orders" />
         <StatCard value={jobsInProgress.length} label="In progress" />
-        <StatCard value={jobsPending.length} label="Production pending" />
+        <StatCard value={jobsPending.length} label="Production paused" />
         <StatCard value={idleMachines} label="Idle machines" />
         <StatCard value={activeMaintenance.length} label="Active maintenance" />
         <StatCard value={unscheduledItems.length} label="Unscheduled items" />
         <StatCard value={overdueOrders.length} label="Overdue orders" />
-        <StatCard value={criticalHotRunners.length} label="Hot runner unavailable" />
+        <StatCard value={criticalHotRunners.length} label="Hot runners unavailable" />
       </StatsRow>
 
       <section className={`${ui.card} mb-5`}>
         <div className="mb-3.5 flex items-center justify-between gap-3">
-          <h2 className="text-sm font-semibold text-slate-900">Live machine status</h2>
-          {canViewPath("/schedule") && <Link to="/schedule" className={ui.btnLink}>Open schedule {"->"}</Link>}
+          <h2 className="text-sm font-semibold text-slate-900">{t("Live machine status")}</h2>
+          {canViewPath("/schedule") && <Link to="/schedule" className={ui.btnLink}>{t("Open schedule")} {"->"}</Link>}
         </div>
         <DataTable
           rows={machineRows}
@@ -182,7 +184,7 @@ export function DashboardPage() {
           rowClassName={() => "hover:bg-slate-50"}
           columns={[
             { key: "machine", header: "Machine", cell: (machine) => <span className="font-semibold text-slate-800">{machine.lineCode}</span> },
-            { key: "status", header: "Status", cell: (machine) => <span className={statusClass(machine.status)}>{machine.status}</span> },
+            { key: "status", header: "Status", cell: (machine) => <span className={statusClass(machine.status)}>{t(machine.status === JobStatus.ProductionPending ? "Paused" : machine.status === JobStatus.ProductionProgress ? "In progress" : machine.status)}</span> },
             { key: "order", header: "Current order", cell: (machine) => machine.order },
             { key: "activity", header: "Product / activity", cell: (machine) => machine.activity },
             { key: "until", header: "Until", cell: (machine) => machine.until ? `${formatDateTime(machine.until)} WIB` : "—" },
@@ -194,8 +196,8 @@ export function DashboardPage() {
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1.1fr_0.9fr]">
         <section className={ui.card}>
           <div className="mb-3.5 flex items-center justify-between gap-3">
-            <h2 className="text-sm font-semibold text-slate-900">Needs attention</h2>
-            <span className={ui.badgeNeutral}>{attentionRows.length} shown</span>
+            <h2 className="text-sm font-semibold text-slate-900">{t("Needs attention")}</h2>
+            <span className={ui.badgeNeutral}>{attentionRows.length} {t("shown")}</span>
           </div>
           <DataTable
             rows={attentionRows}
@@ -207,15 +209,15 @@ export function DashboardPage() {
               { key: "type", header: "Issue", cell: (row) => <span className={ui.statusCancelled}>{row.type}</span> },
               { key: "detail", header: "Detail", cell: (row) => row.detail },
               { key: "note", header: "Status", cell: (row) => row.note },
-              { key: "action", header: "", className: "text-right", cell: (row) => canViewPath(row.to) ? <Link to={row.to} className={ui.btnLink}>Open</Link> : null },
+              { key: "action", header: "", className: "text-right", cell: (row) => canViewPath(row.to) ? <Link to={row.to} className={ui.btnLink}>{t("Open")}</Link> : null },
             ]}
           />
         </section>
 
         <section className={ui.card}>
           <div className="mb-3.5 flex items-center justify-between gap-3">
-            <h2 className="text-sm font-semibold text-slate-900">Upcoming deliveries</h2>
-            {canViewPath("/orders") && <Link to="/orders" className={ui.btnLink}>View all orders {"->"}</Link>}
+            <h2 className="text-sm font-semibold text-slate-900">{t("Upcoming deliveries")}</h2>
+            {canViewPath("/orders") && <Link to="/orders" className={ui.btnLink}>{t("View all orders")} {"->"}</Link>}
           </div>
           <DataTable
             rows={upcoming}
@@ -226,7 +228,7 @@ export function DashboardPage() {
             columns={[
               { key: "item", header: "Item", cell: (order) => `${order.items[0]?.description ?? "—"}${order.items.length > 1 ? ` +${order.items.length - 1}` : ""}` },
               { key: "customer", header: "Customer", cell: (order) => order.customerName || "—" },
-              { key: "qty", header: "Qty", cell: (order) => computeOrderTotals(order.items).qty.toLocaleString() },
+              { key: "qty", header: "Qty", cell: (order) => formatNumber(computeOrderTotals(order.items).qty) },
               { key: "due", header: "Due", cell: (order) => formatDate(order.deliveryDate) },
             ]}
           />
