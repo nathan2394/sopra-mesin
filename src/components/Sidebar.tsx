@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowLeftRight, Box, CalendarDays, ChevronDown, LayoutGrid, List, Settings, ShieldCheck, Wrench, X } from "lucide-react";
+import { ArrowLeftRight, Box, CalendarDays, ChevronDown, LayoutGrid, List, Monitor, Settings, ShieldCheck, Wrench, X } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
 import { isAdmin } from "../api/client";
 import { usePermissions, type ModuleKey } from "../auth/permissions";
@@ -52,7 +52,10 @@ const NAV_GROUPS: Array<{ label: string; items: NavItem[] }> = [
   },
   {
     label: "Administration",
-    items: [{ to: "/users", label: "Users & Roles", icon: ShieldCheck, end: false, adminOnly: true }],
+    items: [
+      { to: "/users", label: "Users & Roles", icon: ShieldCheck, end: false, adminOnly: true },
+      { to: "/monitor-displays", label: "Monitor Displays", icon: Monitor, end: false, adminOnly: true },
+    ],
   },
 ];
 
@@ -104,11 +107,12 @@ export function Sidebar({ collapsed, mobileOpen, onCloseMobile, onExpand }: Prop
                 end={end}
                 title={t(label)}
                 onClick={() => { if (children) { setBottleOpen(true); if (collapsed) onExpand(); } onCloseMobile(); }}
-                className={({ isActive }) =>
-                  `mb-0.5 flex min-h-10 items-center gap-2.5 rounded-md text-sm font-medium no-underline transition-colors ${
+                className={({ isActive }) => {
+                  const active = isActive || (to === "/" && location.pathname.startsWith("/dashboard"));
+                  return `mb-0.5 flex min-h-10 items-center gap-2.5 rounded-md text-sm font-medium no-underline transition-colors ${
                     collapsed ? "ml-2 px-1.5 lg:ml-0 lg:justify-center lg:px-2" : "ml-2 px-1.5"
-                  } ${!openGroups[group.label] ? (collapsed ? "hidden lg:flex" : "hidden") : ""} ${isActive ? "bg-brand-50 text-brand-600" : "text-slate-500 hover:bg-slate-50 hover:text-slate-800"}`
-                }
+                  } ${!openGroups[group.label] ? (collapsed ? "hidden lg:flex" : "hidden") : ""} ${active ? "bg-brand-50 text-brand-600" : "text-slate-500 hover:bg-slate-50 hover:text-slate-800"}`;
+                }}
               >
                 <Icon size={15} strokeWidth={2.3} className="shrink-0" />
                 <span className={collapsed ? "lg:hidden" : ""}>{t(label)}</span>
