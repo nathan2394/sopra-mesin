@@ -2,7 +2,7 @@ import { queueWarning } from "../components/Notification";
 import { clearPermissions, setPermissions, type PermissionMap } from "../auth/permissions";
 import { getLanguage, t } from "../i18n";
 
-const API_URL = import.meta.env?.VITE_API_URL ?? "https://localhost:5081/api";
+export const API_URL = import.meta.env?.VITE_API_URL ?? "https://localhost:5081/api";
 const TOKEN_KEY = "sopra-mesin-token";
 const USER_KEY = "sopra-mesin-user";
 const EMAIL_KEY = "sopra-mesin-email";
