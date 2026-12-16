@@ -64,24 +64,26 @@
   --text-13--line-height: 1.125rem;
 }
 
-html,
-body,
-#root {
-  height: 100%;
-}
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
 
-body {
-  @apply bg-slate-50 text-slate-800 font-sans antialiased;
-}
+  body {
+    @apply bg-slate-50 text-slate-800 font-sans antialiased;
+  }
 
-h1,
-h2,
-h3 {
-  @apply m-0 font-bold text-slate-900;
-}
+  h1,
+  h2,
+  h3 {
+    @apply m-0 font-bold text-slate-900;
+  }
 
-p {
-  @apply m-0;
+  p {
+    @apply m-0;
+  }
 }
 
 [data-drop-active="true"] [data-machine-heading] {
