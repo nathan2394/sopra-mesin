@@ -641,9 +641,9 @@ export function CommandCenterPage({
                   className="h-9 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 focus:border-brand-500 focus:outline-none"
                 >
                   <option value="ALL">Shift: {t("All")}</option>
-                  <option value="1">Shift 1 (07:00–15:00)</option>
-                  <option value="2">Shift 2 (15:00–23:00)</option>
-                  <option value="3">Shift 3 (23:00–07:00)</option>
+                  <option value="1">Shift 1 (08:00–16:00)</option>
+                  <option value="2">Shift 2 (16:00–00:00)</option>
+                  <option value="3">Shift 3 (00:00–08:00)</option>
                 </select>
 
                 <button
