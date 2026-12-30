@@ -144,6 +144,8 @@ async function send<T>(path: string, init: RequestInit): Promise<T> {
   if (response.status === 429) throw new Error(t("Terlalu banyak permintaan\n\nTunggu sebentar sebelum mencoba lagi."));
   if (response.status >= 500) throw new Error(t("Layanan sedang mengalami gangguan\n\nPerubahan mungkin belum tersimpan. Muat ulang halaman dan periksa data sebelum mencoba lagi. Jika tetap gagal, hubungi administrator dan sebutkan waktu kejadiannya."));
 
+  if (response.ok && response.headers.get("Content-Type")?.includes("spreadsheetml")) return await response.blob() as T;
+
   const text = await response.text();
   let payload: ApiResponse<T> | undefined;
   try {

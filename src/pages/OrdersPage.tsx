@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { ArrowDown, ArrowUp, ArrowUpDown, Plus } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, Download, Plus } from "lucide-react";
 import { useModulePermissions } from "../auth/permissions";
-import { useOrders } from "../hooks/useOrders";
+import { exportFetchedOrders, useOrders } from "../hooks/useOrders";
 import { useDebouncedValue } from "../hooks/useDebouncedValue";
 import { OrderForm } from "../components/OrderForm";
 import { PageHeader } from "../components/PageHeader";
@@ -50,6 +50,7 @@ export function OrdersPage() {
   const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Order | null>(null);
+  const [exporting, setExporting] = useState(false);
   const searchQuery = useDebouncedValue(search.trim());
   const { orders, pagination, summary, addOrder, updateOrder, removeOrder, isLoading } = useOrders(
     page,
@@ -76,13 +77,24 @@ export function OrdersPage() {
     }
   };
 
+  const handleExport = async () => {
+    setExporting(true);
+    await exportFetchedOrders();
+    setExporting(false);
+  };
+
   return (
     <div className={ui.page}>
       <PageHeader
         breadcrumb={[]}
         title="Orders"
         subtitle="See customer orders and add orders entered by your team."
-        actions={canCreate ? <button type="button" className={ui.btnPrimary} onClick={() => { setEditing(null); setFormOpen(true); }}><Plus size={15} /> {t("New order")}</button> : undefined}
+        actions={
+          <>
+            <button type="button" className={ui.btnSecondary} disabled={exporting} title={t("Orders fetched since 08:00 WIB today")} onClick={() => void handleExport()}><Download size={15} /> {t(exporting ? "Exporting..." : "Export today's fetch")}</button>
+            {canCreate && <button type="button" className={ui.btnPrimary} onClick={() => { setEditing(null); setFormOpen(true); }}><Plus size={15} /> {t("New order")}</button>}
+          </>
+        }
       />
 
       <StatsRow>

@@ -5,6 +5,7 @@ import { notify } from "../components/Notification";
 import { OrderSourceType } from "../types";
 import type { Order, OrderDraft } from "../types";
 import { toJakartaDateTime } from "../utils/dateFormat";
+import { setupShift } from "../utils/setupShift";
 
 interface ApiOrderLine {
   id: number;
@@ -132,6 +133,17 @@ export async function getOrderPage({
 
   const result = await api<PagedResult<ApiOrder, OrderSummary>>(`/orders?${query}`);
   return { ...result, items: result.items.map(fromApi) };
+}
+
+export async function exportFetchedOrders() {
+  try {
+    const file = await api<Blob>("/orders/fetched-today/export");
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(file);
+    link.download = `orders-${setupShift().date}.xlsx`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  } catch (cause) { report(cause); }
 }
 
 export function useOrders(
