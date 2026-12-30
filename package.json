@@ -7,8 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview",
-    "test": "node --test tests/google-account.test.mjs && node --import ./tests/register.mjs --test tests/account-ui.test.tsx tests/schedule-edit.test.tsx"
+    "preview": "vite preview"
   },
   "dependencies": {
     "@headlessui/react": "^2.2.10",

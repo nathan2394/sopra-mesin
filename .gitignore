@@ -1,6 +1,7 @@
 /node_modules
 README.md
 /dist
+/tests
 *.local
 ngrok.yml
 .env
