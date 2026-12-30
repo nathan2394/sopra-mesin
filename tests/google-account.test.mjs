@@ -35,6 +35,8 @@ async function client({ success = true, googleAccount = account, blockedPreferen
   // Stub only UI notification transport and Vite's environment injection.
   const js = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2023, module: ts.ModuleKind.ESNext } }).outputText
     .replace(/import \{ queueWarning \} from [^;]+;/, "const queueWarning = () => {};")
+    .replace(/import \{ clearPermissions, setPermissions \} from [^;]+;/, 'const clearPermissions = () => localStorage.removeItem("sopra-mesin-permissions"); const setPermissions = (value) => localStorage.setItem("sopra-mesin-permissions", JSON.stringify(value ?? {}));')
+    .replace(/import \{ getLanguage, t \} from [^;]+;/, 'const getLanguage = () => "id-ID"; const t = (value) => value;')
     .replaceAll("import.meta.env", "({})");
   const api = await import(`data:text/javascript;base64,${Buffer.from(js + `\n// test ${moduleNumber++}`).toString("base64")}`);
   return { api, values, requests };
@@ -48,6 +50,7 @@ test("Successful Google login remembers only verified account metadata, not the 
   assert.equal(api.currentEmail(), "operator@factory.example");
   assert.equal(api.currentRole(), "Admin");
   assert.deepEqual(JSON.parse(requests[0].body), { credential: "google-id-token" });
+  assert.equal(requests[0].headers["Accept-Language"], "id-ID");
   assert.equal([...values.values()].some((v) => v.includes("google-id-token")), false);
 });
 
