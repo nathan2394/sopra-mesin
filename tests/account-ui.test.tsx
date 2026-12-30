@@ -7,7 +7,9 @@ import userEvent from '@testing-library/user-event';
 import { AccountMenu } from '../src/components/AccountMenu';
 import { ChangePasswordDialog } from '../src/components/ChangePasswordDialog';
 import { DataTable } from '../src/ui/DataTable';
+import { setLanguage } from '../src/i18n';
 
+setLanguage('en-US');
 afterEach(() => { cleanup(); localStorage.clear(); });
 const password = 'a new memorable passphrase';
 
@@ -27,7 +29,7 @@ test('Account menu uses the signed-in identity and supports keyboard close and o
   const user=userEvent.setup();
   await user.click(screen.getByRole('button', { name: 'Account menu' }));
   assert.ok(screen.getByText('planner@example.com'));
-  assert.ok(screen.getByRole('menuitem', { name: 'Logout' }));
+  assert.ok(screen.getByRole('menuitem', { name: 'Log out' }));
   await user.keyboard('{Escape}');
   await waitFor(() => assert.ok(screen.queryByRole('menu') === null));
   await user.click(screen.getByRole('button', { name: 'Account menu' }));
@@ -90,4 +92,14 @@ test('Pagination has bounded controls for empty data and disables navigation dur
   assert.equal((screen.getByRole('button',{name:'Next page'}) as HTMLButtonElement).disabled,true);
   rerender(<DataTable {...props} isLoading pagination={{...props.pagination,totalItems:100,totalPages:7}} />);
   assert.equal((screen.getByRole('button',{name:'Next page'}) as HTMLButtonElement).disabled,true);
+});
+
+test('Language switch updates visible account actions without reloading', async () => {
+  setLanguage('id-ID');
+  render(<AccountMenu />);
+  const user = userEvent.setup();
+  await user.click(screen.getByRole('button', { name: 'Menu akun' }));
+  assert.ok(screen.getByRole('menuitem', { name: 'Keluar' }));
+  setLanguage('en-US');
+  await waitFor(() => assert.ok(screen.getByRole('menuitem', { name: 'Log out' })));
 });
